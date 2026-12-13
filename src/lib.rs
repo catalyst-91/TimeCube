@@ -1,3 +1,4 @@
+pub mod schedule;
 use std::time::{Duration, Instant};
 #[derive(Debug, Default)]
 pub struct Timer { accumulated: Duration, started: Option<Instant> }

@@ -1,4 +1,4 @@
-name: Core tests
+name: Time Cube CI
 on: [push, pull_request]
 jobs:
   test:
@@ -15,4 +15,109 @@ jobs:
         with:
           node-version: '22'
       - run: node --check ui/app.js
-      - run: node --test ui/smoke.test.cjs
+      - run: node --test ui/smoke.test.cjs ui/lan.test.cjs ui/library.test.cjs ui/csv.test.cjs ui/timers.test.cjs ui/ocr.test.cjs ui/projection.test.cjs ui/run-sheet-pdf.test.cjs
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage offline OCR assets
+        run: |
+          npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0" pdfjs-dist@4.10.38
+          node tools/prepare-ocr.cjs .build-ocr/node_modules
+      - name: Compile desktop shell
+        working-directory: desktop-ui
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build Windows installer and portable executable
+        if: runner.os == 'Windows'
+        run: npx --yes @tauri-apps/cli@2 build --ci --no-sign --bundles nsis
+      - name: Build universal macOS app and disk image
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npx --yes @tauri-apps/cli@2 build --ci --no-sign --target universal-apple-darwin --bundles app,dmg
+      - name: Launch and check Windows desktop build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $desktopProcess = Start-Process -FilePath (Resolve-Path src-tauri/target/release/time-cube.exe) -ArgumentList '--smoke-test' -PassThru
+          if (!$desktopProcess.WaitForExit(45000)) {
+            $desktopProcess.Kill()
+            throw "The Time Cube WebView smoke test timed out."
+          }
+          if ($desktopProcess.ExitCode -ne 0) { exit $desktopProcess.ExitCode }
+      - name: Launch and check macOS desktop bundle
+        if: runner.os == 'macOS'
+        run: |
+          app="src-tauri/target/universal-apple-darwin/release/bundle/macos/Time Cube.app"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
+          "$app/Contents/MacOS/$executable" --smoke-test &
+          desktop_pid=$!
+          for _ in $(seq 1 45); do
+            if ! kill -0 "$desktop_pid" 2>/dev/null; then
+              wait "$desktop_pid"
+              exit $?
+            fi
+            sleep 1
+          done
+          kill "$desktop_pid"
+          exit 1
+      - name: Archive macOS app bundle
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent "src-tauri/target/universal-apple-darwin/release/bundle/macos/Time Cube.app" TimeCube-macOS-app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-cube-desktop-${{ matrix.os }}
+          path: |
+            src-tauri/target/release/time-cube.exe
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            TimeCube-macOS-app.zip
+          if-no-files-found: error
+
+  stream-deck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test integrations/stream-deck/plugin.test.cjs
+      - run: python3 tools/prepare-stream-deck-icons.py
+      - run: npx --yes --package @elgato/cli@1.10.7 streamdeck pack integrations/stream-deck/com.boothproductions.timecube.sdPlugin --no-update-check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-cube-stream-deck-preview
+          path: '*.streamDeckPlugin'
+          if-no-files-found: error
+
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --prefix .build-browser playwright@1.51.1
+      - run: npm exec --prefix .build-browser -- playwright install --with-deps chromium
+      - name: Stage offline OCR assets
+        run: |
+          npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0" pdfjs-dist@4.10.38
+          node tools/prepare-ocr.cjs .build-ocr/node_modules
+      - name: Compile desktop shell
+        working-directory: desktop-ui
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - run: node tools/browser-smoke.cjs

@@ -1,0 +1,9 @@
+{
+  "identifier": "confidence",
+  "windows": [
+    "confidence-output-*"
+  ],
+  "permissions": [
+    "allow-read-local-confidence"
+  ]
+}

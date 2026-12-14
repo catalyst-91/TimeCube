@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Actions": [
+    {
+      "Controllers": ["Keypad"],
+      "Icon": "assets/action",
+      "Name": "Countdown / Hold",
+      "States": [{ "Image": "assets/key", "Title": "Time Cube", "TitleAlignment": "middle" }],
+      "Tooltip": "Shows the current cue countdown. Press to start, hold or resume.",
+      "UUID": "com.boothproductions.timecube.countdown"
+    },
+    {
+      "Controllers": ["Keypad"],
+      "Icon": "assets/action",
+      "Name": "Finish Cue",
+      "States": [{ "Image": "assets/key", "Title": "Finish", "TitleAlignment": "middle" }],
+      "Tooltip": "Finishes the live or held cue.",
+      "UUID": "com.boothproductions.timecube.finish"
+    }
+  ],
+  "Author": "Booth Productions",
+  "Category": "Time Cube",
+  "CategoryIcon": "assets/category",
+  "CodePath": "plugin.js",
+  "Description": "Live Time Cube countdown and cue transport over loopback.",
+  "Icon": "assets/plugin",
+  "Name": "Time Cube",
+  "Nodejs": { "Version": "24" },
+  "OS": [
+    { "Platform": "mac", "MinimumVersion": "13" },
+    { "Platform": "windows", "MinimumVersion": "10" }
+  ],
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "7.1" },
+  "UUID": "com.boothproductions.timecube",
+  "Version": "0.1.0.0"
+}

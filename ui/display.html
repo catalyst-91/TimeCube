@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Time Cube Confidence Display</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="confidence">
+  <main>
+    <p id="connection" role="status">Connecting…</p>
+    <div class="confidence-panels">
+      <div class="countdown-panel">
+        <div id="clock" role="timer">—</div>
+        <h1 id="cue">Waiting for the operator</h1>
+        <p id="next"></p>
+      </div>
+      <div id="time-panel" class="time-panel" hidden>
+        <canvas id="analog-clock" width="400" height="400" aria-label="Analog time-of-day clock" hidden></canvas>
+        <time id="wall-clock" hidden></time>
+      </div>
+    </div>
+    <p id="messages" role="status" hidden></p>
+  </main>
+  <script src="/display.js"></script>
+</body>
+</html>

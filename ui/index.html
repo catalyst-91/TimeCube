@@ -1,6 +1,110 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time Cube</title><link rel="stylesheet" href="style.css"></head>
-<body><header><strong>◈ TIME CUBE</strong><span>Operator workspace · Local prototype</span><button id="save">Export rundown</button><label class="button">Open rundown<input id="open" type="file" accept=".json" hidden></label></header>
-<main><section class="rundown"><div class="heading"><h2>Show rundown</h2><button id="add">+ Add cue</button></div><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
-<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><p>Local browser preview only. LAN routing and native fullscreen assignment are not connected.</p></section></aside></main>
-<footer id="status" role="status">Ready · No external cues enabled</footer><script src="app.js"></script></body></html>
+<body><header><strong>◈ TIME CUBE</strong><span>Operator workspace</span><button id="save">Export rundown</button><label class="button">Open rundown<input id="open" type="file" accept=".json" hidden></label><label class="button"><span id="import-label">Import CSV</span><input id="import-csv" type="file" accept=".csv,text/csv" hidden></label><button id="actuals-export">Export actuals CSV</button><button id="rehearsal">Enter rehearsal</button><button id="export-audit">Export audit log</button><button id="print-report">Print timing report</button><button id="export-xlsx" hidden>Export actuals XLSX</button></header>
+<fieldset id="show-library" class="show-library">
+  <legend>Show library</legend>
+  <label>Show name <input id="show-name" maxlength="160" placeholder="Untitled show"></label>
+  <label>Saved shows <select id="saved-shows"><option value="">Select a saved show</option></select></label>
+  <button id="load-show">Load</button>
+  <button id="save-show">Save</button>
+  <button id="save-copy">Save as new</button>
+  <button id="save-template">Save as template</button>
+  <div id="snapshot-tools" class="transport" hidden>
+    <label>Saved revision <select id="show-revision"></select></label>
+    <button id="load-revision">Load revision</button>
+  </div>
+  <span id="library-status" role="status"></span>
+</fieldset>
+<p id="import-status" role="status" hidden></p><section id="import-preview" hidden aria-labelledby="import-heading">
+  <h2 id="import-heading">Review cues before replacing the rundown</h2>
+  <p id="import-count"></p>
+  <ol id="import-rows"></ol>
+  <button id="import-back">Previous cues</button><button id="import-forward">Next cues</button>
+  <button id="apply-import">Replace rundown</button>
+  <button id="cancel-import">Cancel</button>
+</section>
+<main><section class="rundown"><div class="heading"><h2>Show rundown</h2><div class="transport"><button id="undo-edit">Undo edit</button><button id="add">+ Add cue</button></div></div><div class="stage-picker">
+<label>Stage <select id="stage-select"><option value="main">Main stage</option></select></label>
+<label>Stage name <input id="stage-name" maxlength="60" value="Main stage"></label>
+<button id="add-stage">Add stage</button>
+</div>
+<label>Planned show start <input id="show-start" type="datetime-local"></label><div class="rundown-scroll"><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Fixed start</th><th>Projected start</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><p id="cue-notes"></p><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section id="confidence-outputs">
+<h2>Confidence outputs</h2>
+<div id="output-list"></div>
+<button id="add-output" type="button">Add output</button>
+<div id="native-display-settings" hidden>
+  <label><input type="checkbox" id="enable-lan"> Allow network viewers</label>
+  <button id="toggle-display-server" type="button">Start display feed</button>
+</div>
+<p id="lan-status" role="status"></p>
+</section><section>
+<h2>Independent timers</h2>
+<form id="timer-form" class="timer-form">
+  <label>Name <input id="timer-name" maxlength="80" placeholder="Timer"></label>
+  <label>Mode <select id="timer-mode"><option value="down">Countdown</option><option value="up">Count up</option><option value="absolute">Count down to date and time</option></select></label>
+  <label>Minutes <input id="timer-minutes" type="number" min="0" max="1440" step="any" value="5" required></label>
+  <label>Target local time <input id="timer-target" type="datetime-local" required></label>
+  <button type="submit">Add timer</button>
+</form>
+<ul id="timer-list"></ul>
+<p id="timer-status" role="status"></p>
+</section><section id="message-panel">
+<h2>Display messages</h2>
+<form id="message-form" class="timer-form">
+  <label>Audience <select id="message-audience">
+    <option value="all">All displays</option>
+    <option value="presenter">Presenter</option>
+    <option value="green-room">Green room</option>
+    <option value="stage">Stage</option>
+  </select></label>
+  <label>Message <input id="stage-message" maxlength="160"></label>
+  <div class="transport timer-actions">
+    <button type="submit">Send</button><button id="clear-message" type="button">Clear</button>
+    <button id="standby-call" type="button">Stand by</button><button id="stage-call" type="button">Come to stage</button>
+  </div>
+</form>
+<p id="message-status" role="status"></p>
+</section><section id="replication" hidden>
+<h2>Primary and standby</h2>
+<div class="transport timer-actions">
+  <button id="enable-primary">Share primary checkpoint</button>
+  <button id="stop-primary" disabled>Stop sharing</button>
+</div>
+<p id="standby-key-wrap" hidden>Standby key <code id="standby-key"></code></p>
+<form id="standby-form" class="timer-form">
+  <label>Primary IP and port <input id="primary-address" placeholder="192.168.1.10:3210" required></label>
+  <label>Standby key <input id="primary-key" type="password" autocomplete="off" maxlength="48" required></label>
+  <div class="transport timer-actions">
+    <button id="connect-standby" type="submit">Monitor primary</button>
+    <button id="disconnect-standby" type="button" disabled>Disconnect</button>
+    <button id="promote-standby" type="button" disabled>Take over on hold</button>
+  </div>
+</form>
+<p id="replication-status" role="status"></p>
+</section><details class="operator-preferences">
+<summary>Media status colours</summary>
+<label>Needed <input id="media-needed-color" type="color" value="#aab5c5"></label>
+<label>Received <input id="media-received-color" type="color" value="#ffcb82"></label>
+<label>Tested <input id="media-tested-color" type="color" value="#8ce3b3"></label>
+</details><section id="clock-output" hidden>
+<h2>TimeMachines clock</h2>
+<label>Clock IP <input id="clock-address" placeholder="192.168.1.30"></label>
+<button id="toggle-clock">Connect and follow cue</button>
+<p id="hardware-clock-status" role="status">Hardware output off</p>
+</section><section id="osc-settings" hidden>
+<h2>OSC</h2>
+<label>Listen address <input id="osc-listen" value="127.0.0.1:9000"></label>
+<label>Controller feedback address <input id="osc-feedback" value="127.0.0.1:9001"></label>
+<label><input type="checkbox" id="arm-osc-cues"> Arm outgoing cue actions</label><button id="toggle-osc">Start OSC</button>
+<p id="osc-status" role="status">OSC stopped</p>
+</section></aside></main>
+<article id="report" hidden aria-labelledby="report-title">
+  <h1 id="report-title"></h1>
+  <p id="report-summary"></p>
+  <table>
+    <thead><tr><th>Cue</th><th>Planned</th><th>Actual</th><th>Variance</th></tr></thead>
+    <tbody id="report-rows"></tbody>
+  </table>
+</article>
+<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="run-projection.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="run-sheet-pdf.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script><script src="replication.js"></script><script src="hardware-clock.js"></script><script src="appearance.js"></script></body></html>

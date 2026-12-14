@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check ui/app.js
-      - run: node --test ui/smoke.test.cjs ui/lan.test.cjs ui/library.test.cjs ui/csv.test.cjs ui/timers.test.cjs ui/ocr.test.cjs
+      - run: node --test ui/smoke.test.cjs ui/lan.test.cjs ui/library.test.cjs ui/csv.test.cjs ui/timers.test.cjs ui/ocr.test.cjs ui/projection.test.cjs
 
   desktop:
     strategy:
@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Stage offline OCR assets
         run: |
-          npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 @tesseract.js-data/eng@1.0.0
+          npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0"
           node tools/prepare-ocr.cjs .build-ocr/node_modules
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer and portable executable

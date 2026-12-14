@@ -8,9 +8,9 @@ function setup(){
  const nodes=new Map();
  function node(){return {textContent:'',value:'',children:[],classList:{toggle(){}},setAttribute(){},appendChild(x){this.children.push(x);return x},append(x){this.children.push(x)},replaceChildren(){this.children=[]}}}
  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node};
- const context=vm.createContext({document,performance:{now:()=>now},setInterval(){},console});
+ const context=vm.createContext({document,window:{dispatchEvent(){}},Event:function(){},performance:{now:()=>now},setInterval(){},console});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'app.js'),'utf8'),context);
- return {get:id=>document.getElementById(id),advance:ms=>{now+=ms;vm.runInContext('tick()',context)}};
+ return {rundown:context.window.timeCubeRundown,get:id=>document.getElementById(id),advance:ms=>{now+=ms;vm.runInContext('tick()',context)}};
 }
 test('operator countdown, hold, resume and finish',()=>{
  const a=setup();assert.equal(a.get('start').disabled,true);
@@ -19,4 +19,20 @@ test('operator countdown, hold, resume and finish',()=>{
  a.get('hold').onclick();a.advance(10000);assert.equal(a.get('clock').textContent,'04:59');
  a.get('start').onclick();a.advance(300000);assert.equal(a.get('clock').textContent,'−00:01');
  a.get('next').onclick();assert.equal(a.get('current').textContent,'No cue selected');
+});
+
+test('saves a running cue checkpoint and restores on hold without advancing',()=>{
+ const a=setup();a.get('add').onclick();a.get('add').onclick();
+ a.get('start').onclick();a.advance(1000);a.get('next').onclick();
+ a.get('start').onclick();a.advance(2000);
+ const b=setup();
+ b.rundown.restore(a.rundown.read(), a.rundown.checkpoint());
+ assert.equal(b.get('clock').textContent,'04:58');
+ assert.equal(b.rundown.actuals()[0].actual,1000);
+ b.advance(10000);
+ assert.equal(b.get('clock').textContent,'04:58');
+ assert.equal(b.get('start').disabled,false);
+ assert.equal(b.get('hold').disabled,true);
+ b.get('start').onclick();b.advance(1000);
+ assert.equal(b.get('clock').textContent,'04:57');
 });

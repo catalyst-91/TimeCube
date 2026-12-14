@@ -40,6 +40,8 @@ test('desktop library restores a draft and keeps Save as new separate', async ()
       read: () => cues,
       validate: value => value,
       load: value => { cues = value; },
+      restore: value => { cues = value; },
+      checkpoint: () => ({ index: 0, active: false, elapsed: 0, actuals: [] }),
     },
     addEventListener(type, listener) { this[type] = listener; },
   };

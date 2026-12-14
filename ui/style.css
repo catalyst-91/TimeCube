@@ -28,3 +28,22 @@
 .confidence #wall-clock { font-size: clamp(1.5rem, 5vw, 5rem); font-variant-numeric: tabular-nums; }
 .confidence[data-layout="split"] #clock { font-size: clamp(3rem, 20vw, 36vh); }
 .confidence[data-layout="clock"] #wall-clock { font-size: clamp(2rem, 9vw, 8rem); }
+
+@media print {
+  @page { margin: 15mm; }
+  body { background: white; color: black; }
+  body > :not(#report) { display: none; }
+  #report[hidden] { display: block; }
+  #report p { color: #444; }
+  #report thead { display: table-header-group; }
+  #report tr { break-inside: avoid; }
+  #report th, #report td { border-color: #bbb; }
+  #report .report-overrun { font-weight: 700; }
+}
+
+.rundown-scroll { overflow-x: auto; }
+.rundown-scroll th { min-width: 95px; }
+.rundown-scroll th:nth-child(2) { min-width: 10rem; }
+.rundown-scroll th:first-child { min-width: 0; }
+.rundown #show-start { width: auto; margin-bottom: .75rem; }
+.schedule-conflict { color: #ff9a9a; font-weight: 600; }

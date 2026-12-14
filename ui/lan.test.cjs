@@ -52,3 +52,24 @@ test('read-only confidence display follows, freezes, and recovers from operator 
   time = 6000;
   assert.deepEqual(await get(), { ...held, status: 'live' });
 });
+
+test('confidence feed accepts real loopback HTTP requests in CI', { skip: !process.env.CI }, async t => {
+  const { once } = require('node:events');
+  const { server, key } = createTimeCubeServer();
+  server.listen(0, '127.0.0.1');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await once(server, 'listening');
+  const root = `http://127.0.0.1:${server.address().port}`;
+  const page = await fetch(root + '/display');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Confidence Display/);
+  const snapshot = { current: 'Sound check', next: '', remaining: 3000, running: false,
+    messages: { stage: 'Stand by' } };
+  const update = await fetch(root + '/api/state', {
+    method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: JSON.stringify(snapshot),
+  });
+  assert.equal(update.status, 200);
+  await update.text();
+  const state = await fetch(root + '/api/state');
+  assert.deepEqual(await state.json(), { ...snapshot, status: 'live' });
+});

@@ -96,6 +96,27 @@
     download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'timecube-actuals.csv');
   });
 
+  byId('print-report').addEventListener('click', () => {
+    const actuals = records();
+    if (!actuals.length) return;
+    const show = byId('show-name').value.trim() || 'Untitled show';
+    byId('report-title').textContent = `${show} · Timing report`;
+    const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+    byId('report-summary').textContent = `${date} · ${actuals.length} completed cues`;
+    byId('report-rows').replaceChildren(...actuals.map(actual => {
+      const row = document.createElement('tr');
+      const variance = actual.actual - actual.planned;
+      for (const value of [actual.name, actual.planned, actual.actual, variance]) {
+        const cell = document.createElement('td');
+        cell.textContent = typeof value === 'number' ? `${(value / 1000).toFixed(1)} s` : value;
+        row.append(cell);
+      }
+      if (variance > 0) row.lastElementChild.classList.add('report-overrun');
+      return row;
+    }));
+    window.print();
+  });
+
   exportXlsx.addEventListener('click', async () => {
     const actuals = records();
     if (!actuals.length) return;

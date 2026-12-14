@@ -37,12 +37,16 @@
   }
 
   function draft() {
-    return { title: name.value.trim() || 'Untitled show', cues: window.timeCubeRundown.read() };
+    return { title: name.value.trim() || 'Untitled show', plannedStart: byId('show-start').value, cues: window.timeCubeRundown.read() };
+  }
+
+  function checkpoint() {
+    return { ...draft(), run: window.timeCubeRundown.checkpoint() };
   }
 
   function saveDraft() {
     if (!ready) return;
-    state.draft = draft();
+    state.draft = checkpoint();
     persist('Draft autosaved');
   }
 
@@ -52,7 +56,7 @@
     const show = { ...draft(), id: selected?.id ?? crypto.randomUUID() };
     state.shows = selected ? state.shows.map(item => item.id === show.id ? show : item) :
       [...state.shows, show];
-    state.draft = draft();
+    state.draft = checkpoint();
     updateList(show.id);
     persist(`Saved ${show.title}`);
   }
@@ -67,7 +71,8 @@
     try {
       window.timeCubeRundown.load(show.cues);
       name.value = show.title;
-      state.draft = draft();
+      byId('show-start').value = show.plannedStart || '';
+      state.draft = checkpoint();
       persist(`Loaded ${show.title} · Ready`);
     } catch (error) {
       status.textContent = error.message;
@@ -82,6 +87,7 @@
     byId('add').disabled = true;
     byId('open').disabled = true;
     byId('start').inert = true;
+    byId('show-start').disabled = true;
     try {
       const raw = await persistence.read();
       if (raw) {
@@ -94,13 +100,15 @@
         });
         state = { draft: data.draft && clean(data.draft), shows: data.shows.map(clean) };
         if (state.draft) {
-          window.timeCubeRundown.load(state.draft.cues);
+          window.timeCubeRundown.restore(state.draft.cues, state.draft.run);
           name.value = state.draft.title;
+          byId('show-start').value = state.draft.plannedStart || '';
         }
         updateList();
       }
       ready = true;
-      status.textContent = 'Show library ready';
+      status.textContent = state.draft?.run?.active ?
+        'Active cue recovered on hold · Resume when ready' : 'Show library ready';
       panel.disabled = false;
     } catch (error) {
       status.textContent = `Could not restore the show library. ${error}`;
@@ -109,6 +117,7 @@
       byId('add').disabled = false;
       byId('open').disabled = false;
       byId('start').inert = false;
+      byId('show-start').disabled = false;
     }
   }
 

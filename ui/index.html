@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time Cube</title><link rel="stylesheet" href="style.css"></head>
-<body><header><strong>◈ TIME CUBE</strong><span>Operator workspace</span><button id="save">Export rundown</button><label class="button">Open rundown<input id="open" type="file" accept=".json" hidden></label><label class="button"><span id="import-label">Import CSV</span><input id="import-csv" type="file" accept=".csv,text/csv" hidden></label><button id="actuals-export">Export actuals CSV</button><button id="export-xlsx" hidden>Export actuals XLSX</button></header>
+<body><header><strong>◈ TIME CUBE</strong><span>Operator workspace</span><button id="save">Export rundown</button><label class="button">Open rundown<input id="open" type="file" accept=".json" hidden></label><label class="button"><span id="import-label">Import CSV</span><input id="import-csv" type="file" accept=".csv,text/csv" hidden></label><button id="actuals-export">Export actuals CSV</button><button id="print-report">Print timing report</button><button id="export-xlsx" hidden>Export actuals XLSX</button></header>
 <fieldset id="show-library" class="show-library">
   <legend>Show library</legend>
   <label>Show name <input id="show-name" maxlength="160" placeholder="Untitled show"></label>
@@ -17,7 +17,7 @@
   <button id="apply-import">Replace rundown</button>
   <button id="cancel-import">Cancel</button>
 </section>
-<main><section class="rundown"><div class="heading"><h2>Show rundown</h2><button id="add">+ Add cue</button></div><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
+<main><section class="rundown"><div class="heading"><h2>Show rundown</h2><div class="transport"><button id="undo-edit">Undo edit</button><button id="add">+ Add cue</button></div></div><label>Planned show start <input id="show-start" type="datetime-local"></label><div class="rundown-scroll"><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Fixed start</th><th>Projected start</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><div id="native-display-settings" hidden>
   <label><input id="enable-lan" type="checkbox"> Allow viewing over LAN</label>
   <button id="toggle-display-server">Start display feed</button>
@@ -55,4 +55,12 @@
 <button id="toggle-osc">Start OSC</button>
 <p id="osc-status" role="status">OSC stopped</p>
 </section></aside></main>
-<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script></body></html>
+<article id="report" hidden aria-labelledby="report-title">
+  <h1 id="report-title"></h1>
+  <p id="report-summary"></p>
+  <table>
+    <thead><tr><th>Cue</th><th>Planned</th><th>Actual</th><th>Variance</th></tr></thead>
+    <tbody id="report-rows"></tbody>
+  </table>
+</article>
+<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="run-projection.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script></body></html>

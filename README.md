@@ -28,8 +28,8 @@ installed. The desktop CI job builds executables on Windows and macOS.
 Use the Node preview above for LAN publishing.
 
 Changes to the rundown autosave as a draft. Save stores a named show, and
-Save as new makes a separate copy. Reloading a draft or opening a show starts
-at the first cue in the Ready state.
+Save as new makes a separate copy. Opening a named show starts at the first cue in the Ready state. Reopening
+an interrupted draft restores its last checkpoint with any active cue held.
 
 ### Spreadsheet import and timing report
 
@@ -37,7 +37,7 @@ Export a spreadsheet as CSV with `cue` and `duration_minutes` headers. Use
 Import CSV to preview the extracted cues before replacing the rundown.
 Export actuals downloads the planned, actual, and variance seconds for cues
 finished in the current run. Export these records before replacing the rundown
-or closing the operator.
+or loading a different show.
 
 Desktop CI also attempts unsigned Windows NSIS and macOS DMG packages.
 A standalone executable or extracted app bundle accepts `--portable` to
@@ -90,3 +90,11 @@ For a local build, install the exact dependencies and prepare the assets with
 the Stage offline OCR assets commands in the CI workflow. Photo imports look
 for cue lines ending in a numeric duration in minutes and show OCR confidence
 and skipped lines for operator review.
+
+Print timing report opens the browser or desktop print dialog with a
+cue-by-cue report. Select Save as PDF in the print dialog for a shareable PDF.
+
+Set a planned show start and optional fixed cue times to project the
+remaining rundown. The forecast rolls forward as live cues run and marks
+missed fixed starts. Cue starts remain manual. Undo edit reverses recent
+rundown edits between live cues.

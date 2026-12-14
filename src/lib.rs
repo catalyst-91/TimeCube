@@ -1,3 +1,4 @@
+pub mod storage;
 pub mod report;
 pub mod show;
 pub mod schedule;

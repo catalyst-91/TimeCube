@@ -23,10 +23,28 @@ fn save_workspace(path: State<'_, DatabasePath>, payload: String) -> Result<(), 
         .map_err(|error| error.to_string())
 }
 
+fn portable_directory() -> std::io::Result<PathBuf> {
+    let executable = std::env::current_exe()?;
+    let directory = executable.parent().ok_or_else(|| {
+        std::io::Error::other("Could not locate the Time Cube executable")
+    })?;
+    #[cfg(target_os = "macos")]
+    let directory = directory
+        .ancestors()
+        .find(|path| path.extension().is_some_and(|extension| extension == "app"))
+        .and_then(|bundle| bundle.parent())
+        .unwrap_or(directory);
+    Ok(directory.join("TimeCubeData"))
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
-            let directory = app.path().app_data_dir()?;
+            let directory = if std::env::args_os().any(|arg| arg == "--portable") {
+                portable_directory()?
+            } else {
+                app.path().app_data_dir()?
+            };
             std::fs::create_dir_all(&directory)?;
             let path = directory.join("timecube.sqlite3");
             Library::open(&path)?;

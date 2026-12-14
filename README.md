@@ -38,3 +38,9 @@ Import CSV to preview the extracted cues before replacing the rundown.
 Export actuals downloads the planned, actual, and variance seconds for cues
 finished in the current run. Export these records before replacing the rundown
 or closing the operator.
+
+Desktop CI also attempts unsigned Windows NSIS and macOS DMG packages.
+A standalone executable or extracted app bundle accepts `--portable` to
+store its database in a writable `TimeCubeData` directory next to the
+executable or app bundle. Keep that directory with the portable build and
+quit the app before disconnecting the drive.

@@ -1,0 +1,10 @@
+{
+  "identifier": "confidence",
+  "windows": [
+    "confidence-local"
+  ],
+  "permissions": [
+    "allow-read-local-confidence",
+    "allow-toggle-confidence-fullscreen"
+  ]
+}

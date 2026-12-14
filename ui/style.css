@@ -54,11 +54,20 @@
 
 .rundown details input, .rundown details select { display: block; min-width: 9rem; margin-top: .35rem; }
 .rundown details summary { cursor: pointer; }
-.rundown summary[data-media-status="received"] { color: #ffcb82; }
-.rundown summary[data-media-status="tested"] { color: #8ce3b3; }
+.rundown summary[data-media-status="received"] { color: var(--media-received, #ffcb82); }
+.rundown summary[data-media-status="tested"] { color: var(--media-tested, #8ce3b3); }
 #arm-osc-cues { width: auto; }
 
 .confidence #clock { font-size: clamp(3rem, calc(24vw * var(--countdown-scale, 1)), 48vh); }
 .confidence[data-layout="split"] #clock { font-size: clamp(3rem, calc(20vw * var(--countdown-scale, 1)), 36vh); }
 .confidence #analog-clock { width: min(52vh, 80vw); }
 .display-options input[type="range"] { display: block; width: 9rem; padding: 0; }
+
+#import-rows li { padding: .2rem; }
+#import-rows li input:first-child { width: min(70%, 32rem); margin-right: .5rem; }
+#import-rows input[type="number"] { width: 7rem; }
+
+.rundown summary[data-media-status="needed"] { color: var(--media-needed, #aab5c5); }
+.operator-preferences { margin-bottom: 1rem; }
+.operator-preferences label { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem; }
+.operator-preferences input { width: 2.25rem; padding: .15rem; }

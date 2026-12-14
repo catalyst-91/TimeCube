@@ -35,7 +35,6 @@ struct PublishedCheckpoint {
 struct NetworkDisplay {
     server: Arc<Server>,
     worker: Option<JoinHandle<()>>,
-    feed: Feed,
     replication: Replication,
 }
 
@@ -49,7 +48,7 @@ impl Drop for NetworkDisplay {
 }
 
 #[derive(Default)]
-pub struct DisplayState(Mutex<Option<NetworkDisplay>>);
+pub struct DisplayState(Mutex<Option<NetworkDisplay>>, Feed);
 
 fn response(status: u16, mime: &str, body: Vec<u8>) -> Response<Cursor<Vec<u8>>> {
     Response::from_data(body)
@@ -119,7 +118,7 @@ pub fn start_confidence(state: State<'_, DisplayState>, lan: bool) -> Result<Str
     }
     let address = if lan { "0.0.0.0:3210" } else { "127.0.0.1:3210" };
     let server = Arc::new(Server::http(address).map_err(|error| error.to_string())?);
-    let feed = Feed::default();
+    let feed = Arc::clone(&state.1);
     let replication = Replication::default();
     let worker_server = Arc::clone(&server);
     let worker_feed = Arc::clone(&feed);
@@ -143,7 +142,6 @@ pub fn start_confidence(state: State<'_, DisplayState>, lan: bool) -> Result<Str
     *active = Some(NetworkDisplay {
         server,
         worker: Some(worker),
-        feed,
         replication,
     });
     Ok("http://127.0.0.1:3210/display".into())
@@ -166,11 +164,13 @@ pub fn publish_confidence(state: State<'_, DisplayState>, snapshot: Snapshot) ->
     }) {
         return Err("Invalid confidence message".into());
     }
-    let active = state.0.lock().map_err(|error| error.to_string())?;
-    if let Some(display) = active.as_ref() {
-        *display.feed.lock().map_err(|error| error.to_string())? = Some((snapshot, Instant::now()));
-    }
+    *state.1.lock().map_err(|error| error.to_string())? = Some((snapshot, Instant::now()));
     Ok(())
+}
+
+#[tauri::command]
+pub fn read_local_confidence(state: State<'_, DisplayState>) -> Result<serde_json::Value, String> {
+    serde_json::from_slice(&current_state(&state.1)).map_err(|error| error.to_string())
 }
 
 fn checkpoint_response(replication: &Replication, authorization: Option<&str>) -> Response<Cursor<Vec<u8>>> {

@@ -1,0 +1,28 @@
+{
+  "identifier": "operator",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-load-workspace",
+    "allow-save-workspace",
+    "allow-start-confidence",
+    "allow-stop-confidence",
+    "allow-publish-confidence",
+    "allow-list-monitors",
+    "allow-open-local-confidence",
+    "allow-enable-replication",
+    "allow-disable-replication",
+    "allow-publish-checkpoint",
+    "allow-pull-checkpoint",
+    "allow-start-osc",
+    "allow-stop-osc",
+    "allow-poll-osc",
+    "allow-send-osc-cue",
+    "allow-import-document",
+    "allow-export-xlsx",
+    "allow-connect-hardware-clock",
+    "allow-sync-hardware-clock",
+    "allow-disconnect-hardware-clock"
+  ]
+}

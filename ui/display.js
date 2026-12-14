@@ -7,10 +7,14 @@ const states = {
   waiting: 'Waiting for the operator',
 };
 const fullscreen = byId('fullscreen');
-fullscreen.hidden = !document.fullscreenEnabled;
+const nativeDisplay = window.__TAURI__?.core;
+fullscreen.hidden = !nativeDisplay && !document.fullscreenEnabled;
 fullscreen.addEventListener('click', async () => {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
+    if (nativeDisplay) {
+      const fullscreenEnabled = await nativeDisplay.invoke('toggle_confidence_fullscreen');
+      fullscreen.textContent = fullscreenEnabled ? 'Exit fullscreen' : 'Fullscreen';
+    } else if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
     fullscreen.textContent = 'Fullscreen unavailable';
@@ -104,9 +108,13 @@ function render(state) {
 
 async function refresh() {
   try {
-    const response = await fetch('/api/state', { signal: AbortSignal.timeout(2000) });
-    if (!response.ok) throw new Error('Display feed unavailable');
-    render(await response.json());
+    if (nativeDisplay) {
+      render(await nativeDisplay.invoke('read_local_confidence'));
+    } else {
+      const response = await fetch('/api/state', { signal: AbortSignal.timeout(2000) });
+      if (!response.ok) throw new Error('Display feed unavailable');
+      render(await response.json());
+    }
   } catch {
     byId('connection').textContent = 'Disconnected · Reconnecting…';
   } finally {

@@ -2,6 +2,8 @@
 
 mod confidence;
 mod documents;
+mod hardware_clock;
+mod monitor;
 mod osc;
 
 use std::path::PathBuf;
@@ -57,12 +59,17 @@ fn main() {
         })
         .manage(confidence::DisplayState::default())
         .manage(osc::OscState::default())
+        .manage(hardware_clock::ClockState::default())
         .invoke_handler(tauri::generate_handler![
             load_workspace,
             save_workspace,
             confidence::start_confidence,
             confidence::stop_confidence,
             confidence::publish_confidence,
+            confidence::read_local_confidence,
+            monitor::list_monitors,
+            monitor::open_local_confidence,
+            monitor::toggle_confidence_fullscreen,
             confidence::enable_replication,
             confidence::disable_replication,
             confidence::publish_checkpoint,
@@ -73,6 +80,9 @@ fn main() {
             osc::send_osc_cue,
             documents::import_document,
             documents::export_xlsx,
+            hardware_clock::connect_hardware_clock,
+            hardware_clock::sync_hardware_clock,
+            hardware_clock::disconnect_hardware_clock,
         ])
         .run(tauri::generate_context!())
         .expect("Time Cube could not start");

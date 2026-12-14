@@ -7,6 +7,27 @@ if (nativeDisplay) {
   const lan = document.getElementById('enable-lan');
   const status = document.getElementById('lan-status');
   settings.hidden = false;
+  const monitor = document.getElementById('confidence-monitor');
+  document.getElementById('monitor-control').hidden = false;
+  async function refreshMonitors() {
+    try {
+      const names = await nativeDisplay.invoke('list_monitors');
+      const previous = monitor.value;
+      monitor.replaceChildren(...names.map((name, index) => new Option(name, String(index))));
+      if (names[Number(previous)]) monitor.value = previous || '0';
+    } catch (error) {
+      status.textContent = `Could not list monitors. ${error}`;
+    }
+  }
+  monitor.addEventListener('focus', refreshMonitors);
+  window.timeCubeOpenDisplay = async () => {
+    try {
+      await nativeDisplay.invoke('open_local_confidence', { monitor: Number(monitor.value) || 0 });
+    } catch (error) {
+      status.textContent = `Could not open the local display. ${error}`;
+    }
+  };
+  refreshMonitors();
   status.textContent = 'Start the display feed to show the countdown in a browser.';
   let active = false;
   let pending = false;
@@ -35,7 +56,7 @@ if (nativeDisplay) {
   };
   window.publishConfidence = async snapshot => {
     const now = performance.now();
-    if (!active || pending || now - lastSent < 250) return;
+    if (pending || now - lastSent < 250) return;
     lastSent = now;
     pending = true;
     try {

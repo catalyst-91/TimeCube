@@ -427,7 +427,7 @@ $('open').onchange = async () => {
     $('open').value = '';
   }
 };
-$('display').onclick=()=>{display=window.open('','timecube-confidence','width=800,height=500');if(!display){$('status').textContent='Display popup blocked';return}display.document.open();display.document.write('<!doctype html><title>Confidence display</title><body style="background:#101318;color:#e8edf5;text-align:center;font: bold 6vw system-ui"><div id="clock" style="font-size:20vw"></div><div id="cue"></div></body>');display.document.close();tick()};
+$('display').onclick=()=>{if(window.timeCubeOpenDisplay){window.timeCubeOpenDisplay();return}display=window.open('','timecube-confidence','width=800,height=500');if(!display){$('status').textContent='Display popup blocked';return}display.document.open();display.document.write('<!doctype html><title>Confidence display</title><body style="background:#101318;color:#e8edf5;text-align:center;font: bold 6vw system-ui"><div id="clock" style="font-size:20vw"></div><div id="cue"></div></body>');display.document.close();tick()};
 setInterval(tick,100);
 setInterval(() => {
   if (started !== null || [...otherStages.values()].some(stage => stage.started !== null)) rundownChanged();

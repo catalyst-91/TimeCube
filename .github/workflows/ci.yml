@@ -70,7 +70,7 @@ jobs:
           if-no-files-found: error
 
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,4 +78,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund --prefix .build-browser playwright@1.51.1
       - run: npm exec --prefix .build-browser -- playwright install --with-deps chromium
+      - name: Stage offline OCR assets
+        run: |
+          npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0"
+          node tools/prepare-ocr.cjs .build-ocr/node_modules
       - run: node tools/browser-smoke.cjs

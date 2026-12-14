@@ -35,7 +35,10 @@
     connect.disabled = standby || Boolean(primaryTimer);
     disconnect.disabled = !standby;
     promote.disabled = !standby || !replica || Date.now() - replica.arrived < 4500;
-    window.timeCubeStandby = standby;
+    if (Boolean(window.timeCubeStandby) !== standby) {
+      window.timeCubeStandby = standby;
+      window.dispatchEvent(new Event('timecube:standby-change'));
+    }
   }
 
   function disconnectReplica() {

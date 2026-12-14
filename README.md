@@ -145,3 +145,23 @@ actions to send that address to the configured feedback endpoint on the
 first start of a cue. Loading, resuming, recovery and rehearsal do not
 send cue actions. Export audit log records start, resume, hold and finish
 events for the selected stage.
+
+### TimeMachines network clocks
+
+The desktop clock output uses the [TimeMachines Locator Protocol API 2.3](https://timemachinescorp.com/wp-content/uploads/TimeMachinesControlAPI.pdf).
+Enter the clock's private IPv4 address to connect on UDP port 7372. The
+output polls current state and follows the selected stage's countdown.
+Overtime is held at zero on the clock, and the hardware alarm is disabled
+for Time Cube countdowns. Compatibility targets C-series PoE firmware
+5.4 or later and C-series Wi-Fi firmware 3.4 or later. Use a dedicated
+clock for the show and verify it on a bench before production.
+
+Import preview allows editing cue names and durations before applying them.
+When PDF text contains no matching cues, the desktop importer can run OCR
+on embedded JPEG page scans. The preview reports how many pages contained
+eligible scans. Other scanned PDF encodings can be exported to images
+before import.
+
+The desktop operator lists detected monitors and can open a fullscreen
+confidence window on the selected monitor without starting the LAN feed.
+The confidence window and LAN viewers use the same display layouts.

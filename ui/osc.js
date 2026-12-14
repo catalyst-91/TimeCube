@@ -13,12 +13,12 @@
   let pending = false;
 
   async function poll() {
-    if (pending || !interval || window.timeCubeRehearsal) return;
+    if (pending || !interval || window.timeCubeRehearsal || window.timeCubeStandby) return;
     const connection = interval;
     pending = true;
     try {
       const commands = await native.invoke('poll_osc', window.timeCubeTransport());
-      if (connection !== interval || window.timeCubeRehearsal) return;
+      if (connection !== interval || window.timeCubeRehearsal || window.timeCubeStandby) return;
       for (const action of commands) {
         if (['start', 'hold', 'next'].includes(action)) byId(action).click();
       }
@@ -38,9 +38,11 @@
       byId('status').textContent = `OSC action could not send. ${error}`;
     }
   };
-  window.addEventListener('timecube:rehearsal-change', () => {
-    if (window.timeCubeRehearsal && interval && !button.disabled) button.click();
-  });
+  for (const event of ['timecube:rehearsal-change', 'timecube:standby-change']) {
+    window.addEventListener(event, () => {
+      if ((window.timeCubeRehearsal || window.timeCubeStandby) && interval && !button.disabled) button.click();
+    });
+  }
   byId('osc-settings').hidden = false;
   button.onclick = async () => {
     button.disabled = true;
@@ -51,7 +53,7 @@
         arm.checked = false;
         await native.invoke('stop_osc');
       } else {
-        if (window.timeCubeRehearsal) throw new Error('Exit rehearsal before enabling OSC.');
+        if (window.timeCubeRehearsal || window.timeCubeStandby) throw new Error('OSC is disabled in rehearsal or standby.');
         await native.invoke('start_osc', { listen: listen.value.trim(), feedback: feedback.value.trim() });
         interval = setInterval(poll, 100);
       }

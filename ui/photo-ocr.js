@@ -41,7 +41,7 @@
     return library;
   }
 
-  async function readPhoto(file) {
+  async function readPhotos(files) {
     const tesseract = await loadLibrary();
     const assets = new URL('vendor/ocr/', location.href);
     const worker = await tesseract.createWorker('eng', 1, {
@@ -52,17 +52,24 @@
       cacheMethod: 'none',
     });
     try {
-      const { data } = await worker.recognize(file);
-      const { cues, skipped } = recognizeCueLines(data.text);
+      const cues = [];
+      const confidences = [];
+      let skipped = 0;
+      for (const file of files) {
+        const { data } = await worker.recognize(file);
+        const recognized = recognizeCueLines(data.text);
+        cues.push(...recognized.cues);
+        if (cues.length > 10000) throw new Error('OCR found more than 10,000 cues');
+        skipped += recognized.skipped;
+        if (Number.isFinite(data.confidence)) confidences.push(data.confidence);
+      }
       if (!cues.length) throw new Error('No cue lines with a duration in minutes were recognized');
-      const confidence = Number.isFinite(data.confidence) ? ` · OCR confidence ${Math.round(data.confidence)}%` : '';
-      return {
-        cues,
-        description: `Photo OCR${confidence} · ${skipped} nonmatching lines skipped`,
-      };
+      const average = confidences.reduce((sum, value) => sum + value, 0) / confidences.length;
+      const confidence = Number.isFinite(average) ? ` · Mean OCR confidence ${Math.round(average)}%` : '';
+      return { cues, description: `OCR · ${files.length} image(s)${confidence} · ${skipped} nonmatching lines skipped` };
     } finally {
       await worker.terminate();
     }
   }
-  window.timeCubePhoto = { readPhoto };
+  window.timeCubePhoto = { readPhoto: file => readPhotos([file]), readPhotos };
 })();

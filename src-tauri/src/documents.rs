@@ -13,6 +13,8 @@ pub struct ImportedCue {
 pub struct ImportPreview {
     cues: Vec<ImportedCue>,
     description: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    scans: Vec<Vec<u8>>,
 }
 
 fn cue(name: &str, minutes: f64) -> Result<ImportedCue, String> {
@@ -55,7 +57,7 @@ fn read_spreadsheet(bytes: Vec<u8>) -> Result<ImportPreview, String> {
         cues.push(result.ok_or_else(|| format!("Invalid cue or duration in data row {}", index + 1))?);
     }
     if cues.is_empty() { return Err("First sheet contains no cues".into()); }
-    Ok(ImportPreview { cues, description: format!("First worksheet · {sheet_name}") })
+    Ok(ImportPreview { cues, description: format!("First worksheet · {sheet_name}"), scans: Vec::new() })
 }
 
 fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
@@ -64,7 +66,7 @@ fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
     if pages.is_empty() || pages.len() > 50 {
         return Err("PDF import supports documents from 1 to 50 pages".into());
     }
-    let text = pdf.extract_text(&pages).map_err(|error| error.to_string())?;
+    let text = pdf.extract_text(&pages).unwrap_or_default();
     let mut cues = Vec::new();
     let mut skipped = 0;
     for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
@@ -75,12 +77,35 @@ fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
             skipped += 1;
         }
     }
-    if cues.is_empty() {
-        return Err("No cue lines with an explicit duration found. Text PDFs can use “Cue name | 5 min”.".into());
+    if !cues.is_empty() {
+        return Ok(ImportPreview {
+            cues, scans: Vec::new(),
+            description: format!("PDF text extraction · {skipped} nonmatching lines skipped"),
+        });
+    }
+    let mut scans = Vec::new();
+    let mut bytes = 0;
+    for page in pdf.get_pages().into_values() {
+        let Ok(images) = pdf.get_page_images(page) else { continue };
+        let image = images.into_iter()
+            .filter(|image| image.width >= 500 && image.height >= 500 &&
+                image.width <= 10000 && image.height <= 10000 &&
+                image.content.starts_with(&[0xFF, 0xD8, 0xFF]))
+            .max_by_key(|image| image.width * image.height);
+        if let Some(image) = image {
+            bytes += image.content.len();
+            if scans.len() >= 12 || bytes > 8 * 1024 * 1024 {
+                return Err("Scanned PDF OCR supports up to 12 JPEG page images and 8 MiB".into());
+            }
+            scans.push(image.content.to_vec());
+        }
+    }
+    if scans.is_empty() {
+        return Err("No cues found. Use a text PDF with “Cue name | 5 min” lines or a PDF containing JPEG scans.".into());
     }
     Ok(ImportPreview {
-        cues,
-        description: format!("PDF text extraction · {skipped} nonmatching lines skipped"),
+        description: format!("PDF JPEG scan extraction · {} of {} pages", scans.len(), pages.len()),
+        cues, scans,
     })
 }
 

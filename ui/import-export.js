@@ -14,7 +14,38 @@
   }
   const rows = byId('import-rows');
   let candidate;
+  let sourceDescription = '';
+  let page = 0;
+  const pageSize = 20;
   let generation = 0;
+  function showPage() {
+    const start = page * pageSize;
+    const end = Math.min(start + pageSize, candidate.length);
+    rows.start = start + 1;
+    rows.replaceChildren(...candidate.slice(start, end).map((cue, index) => {
+      const li = document.createElement('li');
+      const label = document.createElement('input');
+      label.value = cue.name;
+      label.setAttribute('aria-label', `Imported cue ${start + index + 1}`);
+      label.oninput = () => { cue.name = label.value; };
+      const minutes = document.createElement('input');
+      minutes.type = 'number';
+      minutes.min = '0';
+      minutes.max = '1440';
+      minutes.step = 'any';
+      minutes.value = cue.minutes;
+      minutes.setAttribute('aria-label', `Duration in minutes for imported cue ${start + index + 1}`);
+      minutes.oninput = () => { cue.minutes = minutes.valueAsNumber; };
+      li.append(label, minutes);
+      return li;
+    }));
+    byId('import-count').textContent = `Cues ${start + 1}–${end} of ${candidate.length}${sourceDescription ? ` · ${sourceDescription}` : ''}`;
+    byId('import-back').disabled = page === 0;
+    byId('import-forward').disabled = end >= candidate.length;
+  }
+  byId('import-back').onclick = () => { page--; showPage(); };
+  byId('import-forward').onclick = () => { page++; showPage(); };
+
   file.addEventListener('change', async () => {
     const request = ++generation;
     candidate = undefined;
@@ -39,20 +70,24 @@
         const result = await native.invoke('import_document', { kind, bytes });
         parsed = result.cues;
         description = result.description;
+        if (result.scans?.length) {
+          if (request !== generation) return;
+          status.textContent = 'Reading scanned PDF pages offline…';
+          const photos = result.scans.map(bytes => new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }));
+          const extracted = await window.timeCubePhoto.readPhotos(photos);
+          parsed = extracted.cues;
+          description += ' · ' + extracted.description;
+          if (request === generation) status.textContent = 'Review the recognized cues';
+        }
       } else {
         if (selected.size > 4 * 1024 * 1024) throw new Error('CSV exceeds the 4 MiB import limit');
         parsed = window.timeCubeCsv.parseRundown(await selected.text());
       }
       if (request !== generation) return;
       candidate = parsed;
-      rows.replaceChildren(...candidate.slice(0, 20).map(cue => {
-        const li = document.createElement('li');
-        li.textContent = `${cue.name} · ${cue.minutes} min`;
-        return li;
-      }));
-      const count = candidate.length > 20 ? `Showing 20 of ${candidate.length} cues` :
-        `${candidate.length} cues`;
-      byId('import-count').textContent = description ? `${count} · ${description}` : count;
+      sourceDescription = description;
+      page = 0;
+      showPage();
       preview.hidden = false;
     } catch (error) {
       if (request === generation) status.textContent = error.message ?? String(error);
@@ -61,6 +96,10 @@
   byId('apply-import').addEventListener('click', () => {
     if (!candidate) return;
     try {
+      if (candidate.some(cue => !cue.name.trim() || !Number.isFinite(cue.minutes) ||
+        cue.minutes < 0 || cue.minutes > 1440)) {
+        throw new Error('Check each imported cue name and duration before applying.');
+      }
       window.timeCubeRundown.load(candidate);
       window.dispatchEvent(new Event('timecube:rundown-change'));
       status.textContent = `${candidate.length} cues imported · Ready`;

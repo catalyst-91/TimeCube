@@ -19,6 +19,7 @@
   <h2 id="import-heading">Review cues before replacing the rundown</h2>
   <p id="import-count"></p>
   <ol id="import-rows"></ol>
+  <button id="import-back">Previous cues</button><button id="import-forward">Next cues</button>
   <button id="apply-import">Replace rundown</button>
   <button id="cancel-import">Cancel</button>
 </section>
@@ -28,7 +29,8 @@
 <button id="add-stage">Add stage</button>
 </div>
 <label>Planned show start <input id="show-start" type="datetime-local"></label><div class="rundown-scroll"><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Fixed start</th><th>Projected start</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><p id="cue-notes"></p><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><div id="native-display-settings" hidden>
+<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><p id="cue-notes"></p><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><label id="monitor-control" hidden>Monitor <select id="confidence-monitor"></select></label>
+<button id="display">Open local display</button><div id="native-display-settings" hidden>
   <label><input id="enable-lan" type="checkbox"> Allow viewing over LAN</label>
   <button id="toggle-display-server">Start display feed</button>
 </div><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section><section>
@@ -75,6 +77,16 @@
   </div>
 </form>
 <p id="replication-status" role="status"></p>
+</section><details class="operator-preferences">
+<summary>Media status colours</summary>
+<label>Needed <input id="media-needed-color" type="color" value="#aab5c5"></label>
+<label>Received <input id="media-received-color" type="color" value="#ffcb82"></label>
+<label>Tested <input id="media-tested-color" type="color" value="#8ce3b3"></label>
+</details><section id="clock-output" hidden>
+<h2>TimeMachines clock</h2>
+<label>Clock IP <input id="clock-address" placeholder="192.168.1.30"></label>
+<button id="toggle-clock">Connect and follow cue</button>
+<p id="hardware-clock-status" role="status">Hardware output off</p>
 </section><section id="osc-settings" hidden>
 <h2>OSC</h2>
 <label>Listen address <input id="osc-listen" value="127.0.0.1:9000"></label>
@@ -90,4 +102,4 @@
     <tbody id="report-rows"></tbody>
   </table>
 </article>
-<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="run-projection.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script><script src="replication.js"></script></body></html>
+<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="run-projection.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script><script src="replication.js"></script><script src="hardware-clock.js"></script><script src="appearance.js"></script></body></html>

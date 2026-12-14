@@ -18,6 +18,8 @@ const files = new Map([
   ['/photo-ocr.js', ['photo-ocr.js', 'text/javascript', true]],
   ['/run-projection.js', ['run-projection.js', 'text/javascript', true]],
   ['/replication.js', ['replication.js', 'text/javascript', true]],
+  ['/hardware-clock.js', ['hardware-clock.js', 'text/javascript', true]],
+  ['/appearance.js', ['appearance.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],

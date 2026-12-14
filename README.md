@@ -17,3 +17,16 @@ soon as a fresh snapshot arrives.
 
 This preview runs in a browser. The Rust engine and desktop packaging are
 tracked separately in the [v1.0 roadmap](docs/ROADMAP.md).
+
+## Desktop development build
+
+The Tauri shell embeds the operator interface and keeps its show library and
+draft in SQLite in the platform application-data directory. Run
+`cargo build --release --manifest-path src-tauri/Cargo.toml` from the
+repository root with the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
+installed. The desktop CI job builds executables on Windows and macOS.
+Use the Node preview above for LAN publishing.
+
+Changes to the rundown autosave as a draft. Save stores a named show, and
+Save as new makes a separate copy. Reloading a draft or opening a show starts
+at the first cue in the Ready state.

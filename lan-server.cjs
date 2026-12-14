@@ -9,6 +9,7 @@ const { performance } = require('node:perf_hooks');
 
 const files = new Map([
   ['/', ['index.html', 'text/html', true]],
+  ['/show-library.js', ['show-library.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],

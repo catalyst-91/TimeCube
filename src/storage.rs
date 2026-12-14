@@ -1,5 +1,5 @@
 use crate::schedule::Cue;
-use rusqlite::{params, Connection, Result};
+use rusqlite::{params, Connection, OptionalExtension, Result};
 use std::path::Path;
 pub struct Library { db: Connection }
 impl Library {
@@ -9,9 +9,25 @@ impl Library {
           CREATE TABLE IF NOT EXISTS shows(id TEXT PRIMARY KEY, title TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS cues(show_id TEXT NOT NULL REFERENCES shows(id) ON DELETE CASCADE,
             position INTEGER NOT NULL, cue_id TEXT NOT NULL, duration_ms INTEGER NOT NULL CHECK(duration_ms>=0),
-            fixed_start_ms INTEGER CHECK(fixed_start_ms>=0), PRIMARY KEY(show_id,position), UNIQUE(show_id,cue_id));")?;
+            fixed_start_ms INTEGER CHECK(fixed_start_ms>=0), PRIMARY KEY(show_id,position), UNIQUE(show_id,cue_id));
+          CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);")?;
         Ok(Self { db })
     }
+    pub fn load_workspace(&self) -> Result<Option<String>> {
+        self.db
+            .query_row("SELECT payload FROM workspace WHERE id=1", [], |row| row.get(0))
+            .optional()
+    }
+
+    pub fn save_workspace(&self, payload: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO workspace(id,payload) VALUES(1,?1)
+             ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+            [payload],
+        )?;
+        Ok(())
+    }
+
     pub fn save(&mut self, id: &str, title: &str, cues: &[Cue]) -> Result<()> {
         let tx = self.db.transaction()?;
         tx.execute("INSERT INTO shows(id,title) VALUES(?1,?2) ON CONFLICT(id) DO UPDATE SET title=excluded.title", params![id,title])?;
@@ -35,6 +51,15 @@ impl Library {
 }
 #[cfg(test)] mod tests {
     use super::*;
+    #[test]
+    fn workspace_write_replaces_previous_draft() {
+        let lib = Library::open(":memory:").unwrap();
+        assert_eq!(lib.load_workspace().unwrap(), None);
+        lib.save_workspace("first").unwrap();
+        lib.save_workspace("second").unwrap();
+        assert_eq!(lib.load_workspace().unwrap().as_deref(), Some("second"));
+    }
+
     #[test] fn round_trip_and_rollback() {
         let mut lib=Library::open(":memory:").unwrap();
         let cue=Cue{id:"a".into(),duration_ms:5000,fixed_start_ms:Some(100)};

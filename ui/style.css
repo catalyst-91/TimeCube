@@ -3,3 +3,7 @@
 .confidence #clock { font-size: clamp(4rem, 24vw, 48vh); line-height: 1; font-variant-numeric: tabular-nums; }
 .confidence h1 { font-size: clamp(1.5rem, 6vw, 4rem); margin: 0; overflow-wrap: anywhere; max-width: 95vw; }
 .confidence p { margin: 0; overflow-wrap: anywhere; max-width: 95vw; }
+
+.show-library { margin: 0 1rem; border: 1px solid #303b4c; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.show-library input, .show-library select { color: #e8edf5; background: #171d27; border: 1px solid #455369; padding: .4rem; border-radius: .25rem; }
+.show-library [role="status"] { color: #b7c4d5; }

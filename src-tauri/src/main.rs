@@ -1,0 +1,39 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::path::PathBuf;
+use tauri::{Manager, State};
+use timecube_core::storage::Library;
+
+struct DatabasePath(PathBuf);
+
+#[tauri::command]
+fn load_workspace(path: State<'_, DatabasePath>) -> Result<Option<String>, String> {
+    Library::open(&path.0)
+        .and_then(|library| library.load_workspace())
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn save_workspace(path: State<'_, DatabasePath>, payload: String) -> Result<(), String> {
+    if payload.len() > 8 * 1024 * 1024 {
+        return Err("Workspace exceeds the 8 MiB storage limit.".into());
+    }
+    Library::open(&path.0)
+        .and_then(|library| library.save_workspace(&payload))
+        .map_err(|error| error.to_string())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let directory = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&directory)?;
+            let path = directory.join("timecube.sqlite3");
+            Library::open(&path)?;
+            app.manage(DatabasePath(path));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![load_workspace, save_workspace])
+        .run(tauri::generate_context!())
+        .expect("Time Cube could not start");
+}

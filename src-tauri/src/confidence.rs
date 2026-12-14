@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeMap,
     io::Cursor,
     sync::{Arc, Mutex},
     thread::{self, JoinHandle},
@@ -16,6 +17,8 @@ pub struct Snapshot {
     next: String,
     remaining: f64,
     running: bool,
+    #[serde(default)]
+    messages: BTreeMap<String, String>,
 }
 
 type Feed = Arc<Mutex<Option<(Snapshot, Instant)>>>;
@@ -67,6 +70,7 @@ fn current_state(feed: &Feed) -> Vec<u8> {
         "current": snapshot.current,
         "next": snapshot.next,
         "running": snapshot.running,
+        "messages": snapshot.messages,
         "remaining": snapshot.remaining,
     }))
     .unwrap_or_else(|_| br#"{"status":"waiting"}"#.to_vec())
@@ -137,6 +141,11 @@ pub fn publish_confidence(state: State<'_, DisplayState>, snapshot: Snapshot) ->
     if snapshot.current.len() > 1200 || snapshot.next.len() > 1200 || !snapshot.remaining.is_finite() {
         return Err("Invalid confidence snapshot".into());
     }
+    if snapshot.messages.iter().any(|(target, message)| {
+        !matches!(target.as_str(), "all" | "presenter" | "green-room" | "stage") || message.len() > 640
+    }) {
+        return Err("Invalid confidence message".into());
+    }
     let active = state.0.lock().map_err(|error| error.to_string())?;
     if let Some(display) = active.as_ref() {
         *display.feed.lock().map_err(|error| error.to_string())? = Some((snapshot, Instant::now()));
@@ -155,7 +164,7 @@ mod tests {
         assert_eq!(route(&Method::Post, "/api/state", &feed).status_code(), StatusCode(405));
         assert_eq!(route(&Method::Get, "/", &feed).status_code(), StatusCode(404));
         *feed.lock().unwrap() = Some((
-            Snapshot { current: "Doors".into(), next: String::new(), remaining: 5000.0, running: true },
+            Snapshot { current: "Doors".into(), next: String::new(), remaining: 5000.0, running: true, messages: BTreeMap::new() },
             Instant::now() - Duration::from_secs(4),
         ));
         let stale: serde_json::Value = serde_json::from_slice(&current_state(&feed)).unwrap();

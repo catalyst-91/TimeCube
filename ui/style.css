@@ -13,3 +13,18 @@
 
 #native-display-settings { margin-top: .75rem; }
 #native-display-settings input { width: auto; }
+
+.timer-form { display: grid; gap: .45rem; }
+.timer-form select { width: 100%; padding: .45rem; color: inherit; background: #101318; border: 1px solid #526579; border-radius: .25rem; }
+#timer-list { list-style: none; padding: 0; }
+#timer-list li { display: grid; gap: .4rem; padding: .7rem 0; border-bottom: 1px solid #333b49; }
+#timer-list output { font-size: 1.6rem; font-variant-numeric: tabular-nums; color: #69d7ef; }
+#timer-list output.over { color: #ff7777; }
+.timer-actions { flex-wrap: wrap; }
+
+.display-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .7rem; }
+.display-options select { background: #101318; color: inherit; border: 1px solid #526579; padding: .35rem; }
+.confidence #messages { font-size: clamp(1.2rem, 4vw, 3rem); font-weight: 700; color: #ffe49e; }
+.confidence #wall-clock { font-size: clamp(1.5rem, 5vw, 5rem); font-variant-numeric: tabular-nums; }
+.confidence[data-layout="split"] #clock { font-size: clamp(3rem, 20vw, 36vh); }
+.confidence[data-layout="clock"] #wall-clock { font-size: clamp(2rem, 9vw, 8rem); }

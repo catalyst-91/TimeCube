@@ -74,3 +74,19 @@ headers. Text PDFs can be imported when cues have an explicit duration
 on a line such as `Welcome | 5 min`. The preview reports the number of
 skipped lines. Use Export actuals XLSX to create a workbook with one row
 per completed cue.
+
+The operator can send a message or quick stage call to all displays or to
+the presenter, green room, or stage. Choose the corresponding audience on
+the display. Display links retain the selected audience and layout in the
+URL. Choose countdown, clock, or split layout. Audience selection routes
+on-screen messages on the trusted show network.
+
+Independent countdown, count-up, and target-date timers are available in
+the operator. Start or hold an independent timer without affecting the live
+rundown. These timers are cleared when the operator closes.
+
+Desktop CI embeds the English Tesseract OCR model for JPG and PNG imports.
+For a local build, install the exact dependencies and prepare the assets with
+the Stage offline OCR assets commands in the CI workflow. Photo imports look
+for cue lines ending in a numeric duration in minutes and show OCR confidence
+and skipped lines for operator review.

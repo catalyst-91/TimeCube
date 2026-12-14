@@ -20,8 +20,36 @@ document.addEventListener('fullscreenchange', () => {
   fullscreen.textContent = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
 });
 
+const audience = byId('audience');
+const layout = byId('layout');
+const wallClock = byId('wall-clock');
+const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium', dateStyle: 'medium' });
+const params = new URLSearchParams(location.hash.slice(1));
+if (['presenter', 'green-room', 'stage'].includes(params.get('audience'))) audience.value = params.get('audience');
+if (['countdown', 'split', 'clock'].includes(params.get('layout'))) layout.value = params.get('layout');
+
+function updateLayout() {
+  document.body.dataset.layout = layout.value;
+  wallClock.hidden = layout.value === 'countdown';
+  byId('clock').hidden = layout.value === 'clock';
+  if (!wallClock.hidden) wallClock.textContent = clockFormat.format(new Date());
+}
+function updateSettings() {
+  const selected = new URLSearchParams({ audience: audience.value, layout: layout.value });
+  history.replaceState(null, '', '#' + selected);
+  updateLayout();
+}
+audience.onchange = updateSettings;
+layout.onchange = updateSettings;
+updateLayout();
+setInterval(updateLayout, 1000);
+
 function render(state) {
   byId('connection').textContent = states[state.status];
+  const messages = [state.messages?.all, state.messages?.[audience.value]].filter(Boolean).join(' · ');
+  const messageElement = byId('messages');
+  if (messageElement.textContent !== messages) messageElement.textContent = messages;
+  messageElement.hidden = !messages;
   if (state.status === 'waiting') {
     byId('clock').textContent = '—';
     byId('clock').classList.remove('over');

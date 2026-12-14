@@ -47,7 +47,7 @@ function tick(){
  const c=cues[index], remaining=c?c.minutes*60000-time():0;
  if (typeof window !== 'undefined' && window.publishConfidence) {
    window.publishConfidence({
-     remaining, running: started !== null,
+     remaining, running: started !== null, messages: window.timeCubeMessages?.(),
      current: (c?.name || '').slice(0, 300),
      next: (cues[index+1]?.name || '').slice(0, 300),
    });

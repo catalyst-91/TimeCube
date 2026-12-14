@@ -21,11 +21,38 @@
 <aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><div id="native-display-settings" hidden>
   <label><input id="enable-lan" type="checkbox"> Allow viewing over LAN</label>
   <button id="toggle-display-server">Start display feed</button>
-</div><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section><section id="osc-settings" hidden>
+</div><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section><section>
+<h2>Independent timers</h2>
+<form id="timer-form" class="timer-form">
+  <label>Name <input id="timer-name" maxlength="80" placeholder="Timer"></label>
+  <label>Mode <select id="timer-mode"><option value="down">Countdown</option><option value="up">Count up</option><option value="absolute">Count down to date and time</option></select></label>
+  <label>Minutes <input id="timer-minutes" type="number" min="0" max="1440" step="any" value="5" required></label>
+  <label>Target local time <input id="timer-target" type="datetime-local" required></label>
+  <button type="submit">Add timer</button>
+</form>
+<ul id="timer-list"></ul>
+<p id="timer-status" role="status"></p>
+</section><section>
+<h2>Display messages</h2>
+<form id="message-form" class="timer-form">
+  <label>Audience <select id="message-audience">
+    <option value="all">All displays</option>
+    <option value="presenter">Presenter</option>
+    <option value="green-room">Green room</option>
+    <option value="stage">Stage</option>
+  </select></label>
+  <label>Message <input id="stage-message" maxlength="160"></label>
+  <div class="transport timer-actions">
+    <button type="submit">Send</button><button id="clear-message" type="button">Clear</button>
+    <button id="standby-call" type="button">Stand by</button><button id="stage-call" type="button">Come to stage</button>
+  </div>
+</form>
+<p id="message-status" role="status"></p>
+</section><section id="osc-settings" hidden>
 <h2>OSC</h2>
 <label>Listen address <input id="osc-listen" value="127.0.0.1:9000"></label>
 <label>Controller feedback address <input id="osc-feedback" value="127.0.0.1:9001"></label>
 <button id="toggle-osc">Start OSC</button>
 <p id="osc-status" role="status">OSC stopped</p>
 </section></aside></main>
-<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="import-export.js"></script><script src="osc.js"></script></body></html>
+<footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="photo-ocr.js"></script><script src="import-export.js"></script><script src="osc.js"></script><script src="timers.js"></script><script src="stage-messages.js"></script></body></html>

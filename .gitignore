@@ -1,3 +1,5 @@
 /target/
 
 /src-tauri/target/
+/.build-ocr/
+/ui/vendor/ocr/

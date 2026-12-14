@@ -8,8 +8,8 @@
   const preview = byId('import-preview');
   const exportXlsx = byId('export-xlsx');
   if (native) {
-    file.accept += ',.xlsx,.pdf';
-    byId('import-label').textContent = 'Import CSV, XLSX or PDF';
+    file.accept += ',.xlsx,.pdf,.jpg,.jpeg,.png';
+    byId('import-label').textContent = 'Import rundown';
     exportXlsx.hidden = false;
   }
   const rows = byId('import-rows');
@@ -26,7 +26,14 @@
       const kind = selected.name.toLowerCase().split('.').pop();
       let parsed;
       let description = '';
-      if (native && ['xlsx', 'pdf'].includes(kind)) {
+      if (native && ['jpg', 'jpeg', 'png'].includes(kind)) {
+        if (selected.size > 8 * 1024 * 1024) throw new Error('Photo exceeds the 8 MiB import limit');
+        status.textContent = 'Reading photo offline…';
+        const result = await window.timeCubePhoto.readPhoto(selected);
+        parsed = result.cues;
+        description = result.description;
+        if (request === generation) status.textContent = 'Review the recognized cues';
+      } else if (native && ['xlsx', 'pdf'].includes(kind)) {
         if (selected.size > 8 * 1024 * 1024) throw new Error('File exceeds the 8 MiB import limit');
         const bytes = Array.from(new Uint8Array(await selected.arrayBuffer()));
         const result = await native.invoke('import_document', { kind, bytes });

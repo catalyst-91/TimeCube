@@ -13,6 +13,9 @@ const files = new Map([
   ['/rundown-csv.js', ['rundown-csv.js', 'text/javascript', true]],
   ['/import-export.js', ['import-export.js', 'text/javascript', true]],
   ['/osc.js', ['osc.js', 'text/javascript', true]],
+  ['/timers.js', ['timers.js', 'text/javascript', true]],
+  ['/stage-messages.js', ['stage-messages.js', 'text/javascript', true]],
+  ['/photo-ocr.js', ['photo-ocr.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],
@@ -22,11 +25,19 @@ const files = new Map([
 const staleAfter = 3500;
 const clockLimit = 86400000;
 
+const audiences = new Set(['all', 'presenter', 'green-room', 'stage']);
+
+function validMessages(messages) {
+  return messages === undefined || (messages && typeof messages === 'object' && !Array.isArray(messages) &&
+    Object.entries(messages).every(([target, message]) =>
+      audiences.has(target) && typeof message === 'string' && message.length <= 160));
+}
+
 function validSnapshot(value) {
   return value && typeof value.current === 'string' && value.current.length <= 300 &&
     typeof value.next === 'string' && value.next.length <= 300 &&
     Number.isFinite(value.remaining) && value.remaining <= clockLimit &&
-    typeof value.running === 'boolean';
+    typeof value.running === 'boolean' && validMessages(value.messages);
 }
 
 function createTimeCubeServer({ key = randomBytes(32).toString('hex'), now = () => performance.now() } = {}) {
@@ -70,8 +81,8 @@ function createTimeCubeServer({ key = randomBytes(32).toString('hex'), now = () 
         }
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         if (!validSnapshot(value)) return json(400, { error: 'Invalid snapshot' });
-        const { current, next, remaining, running } = value;
-        snapshot = { current, next, remaining, running };
+        const { current, next, remaining, running, messages } = value;
+        snapshot = { current, next, remaining, running, messages };
         receivedAt = now();
         return json(200, { status: 'accepted' });
       } catch {

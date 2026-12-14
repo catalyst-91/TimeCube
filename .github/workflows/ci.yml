@@ -15,4 +15,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --check ui/app.js
-      - run: node --test ui/smoke.test.cjs
+      - run: node --test ui/smoke.test.cjs ui/lan.test.cjs

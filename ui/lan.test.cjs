@@ -1,0 +1,54 @@
+'use strict';
+
+const { Readable } = require('node:stream');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { createTimeCubeServer } = require('../lan-server.cjs');
+
+test('read-only confidence display follows, freezes, and recovers from operator updates', async () => {
+  let time = 0;
+  const { server, key } = createTimeCubeServer({ now: () => time });
+  server.address = () => ({ port: 3210 });
+  const handle = server.listeners('request')[0];
+
+  async function request(url, { body, authorization, host = '127.0.0.1:3210', ip = '127.0.0.1' } = {}) {
+    const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
+    Object.assign(req, {
+      url,
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { host, authorization },
+      socket: { remoteAddress: ip },
+    });
+    const response = {
+      setHeader() {},
+      writeHead(status) { this.status = status; },
+      end(data) { this.body = data; },
+    };
+    await handle(req, response);
+    return response;
+  }
+
+  const get = async () => JSON.parse((await request('/api/state')).body);
+  const post = (body, authorization = `Bearer ${key}`, ip) =>
+    request('/api/state', { body, authorization, ip });
+  const cue = { current: 'Welcome', next: 'Keynote', remaining: 10000, running: true };
+  assert.equal((await request('/display', { ip: '192.168.1.20' })).status, 200);
+  assert.equal((await request('/')).status, 200);
+  assert.equal((await request('/', { host: 'localhost:3210' })).status, 404);
+  assert.deepEqual(await get(), { status: 'waiting' });
+  assert.equal((await post(cue, '')).status, 403);
+  assert.equal((await post(cue, `Bearer ${key}`, '192.168.1.20')).status, 403);
+  assert.equal((await post({ ...cue, remaining: '10' })).status, 400);
+  assert.equal((await post(cue)).status, 200);
+
+  time = 1250;
+  assert.deepEqual(await get(), { ...cue, remaining: 8750, status: 'live' });
+  time = 4500;
+  assert.deepEqual(await get(), { ...cue, remaining: 6500, status: 'stale' });
+  time = 5500;
+  assert.equal((await get()).remaining, 6500);
+  const held = { ...cue, remaining: 4500, running: false };
+  assert.equal((await post(held)).status, 200);
+  time = 6000;
+  assert.deepEqual(await get(), { ...held, status: 'live' });
+});

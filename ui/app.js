@@ -17,6 +17,13 @@ function render(){
 }
 function tick(){
  const c=cues[index], remaining=c?c.minutes*60000-time():0;
+ if (typeof window !== 'undefined' && window.publishConfidence) {
+   window.publishConfidence({
+     remaining, running: started !== null,
+     current: (c?.name || '').slice(0, 300),
+     next: (cues[index+1]?.name || '').slice(0, 300),
+   });
+ }
  $('clock').textContent=format(remaining);$('clock').classList.toggle('over',remaining<0);
  $('current').textContent=c?.name||'No cue selected';$('upnext').textContent=cues[index+1]?.name||'—';
  $('start').disabled=!c||started!==null;$('hold').disabled=started===null;$('next').disabled=!c||(started===null&&elapsed===0);

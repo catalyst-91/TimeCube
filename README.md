@@ -1,2 +1,19 @@
 # TimeCube
 Professional show timing, rundown management and live production control.
+
+## Operator preview and confidence display
+
+Run `node --test ui/*.test.cjs` with Node.js 22 or newer. Start Time Cube
+with `node lan-server.cjs` for local use, or with `node lan-server.cjs --lan`
+to expose the read-only confidence display on a trusted production network.
+Use `--port=3211` if the default port (3210) is busy.
+
+Open the printed operator URL on the host and keep one operator tab open.
+Keep that URL private. Open a printed display URL on the host or on a device
+on the same network. Displays follow the current cue, up-next cue and
+countdown, and offer browser fullscreen where supported. The display freezes
+and shows a stale or disconnected status if updates stop. It resumes as
+soon as a fresh snapshot arrives.
+
+This preview runs in a browser. The Rust engine and desktop packaging are
+tracked separately in the [v1.0 roadmap](docs/ROADMAP.md).

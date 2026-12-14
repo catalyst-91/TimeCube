@@ -76,7 +76,7 @@
 .confidence[data-layout="split-analog"] .confidence-panels {
   width: 100%; min-height: 60vh; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
 }
-.confidence[data-layout="split-analog"] .confidence-panels > div { padding: clamp(.5rem, 2vw, 2rem); }
+.confidence[data-layout="split-analog"] .confidence-panels > div { justify-self: stretch; min-height: 0; padding: clamp(.5rem, 2vw, 2rem); }
 .confidence[data-layout="split-analog"] .time-panel { border-inline-start: 1px solid #333b49; }
 .confidence[data-layout="split-analog"] #clock { font-size: clamp(2rem, calc(10vw * var(--countdown-scale, 1)), 34vh); }
 .confidence[data-layout="split-analog"] #analog-clock { width: min(50vh, 100%); height: auto; }

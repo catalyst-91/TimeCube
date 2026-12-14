@@ -6,6 +6,32 @@ const { resolve, relative, sep } = require('node:path');
 const { chromium } = require('../.build-browser/node_modules/playwright');
 const { createTimeCubeServer } = require('../lan-server.cjs');
 
+function sampleRunSheet() {
+  const cells = [
+    [20, 140, 'Start'], [65, 140, 'End'], [105, 140, 'Duration'], [180, 140, 'Description'],
+    [20, 110, '12:00'], [65, 110, '12:05'], [105, 110, '5 mins'], [180, 110, 'Doors open'],
+  ];
+  const stream = cells.map(([x, y, text]) => `BT /F1 10 Tf ${x} ${y} Td (${text}) Tj ET`).join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 180] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 6\n0000000000 65535 f \n`;
+  for (const offset of offsets) pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+  pdf += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return [...Buffer.from(pdf)];
+}
+
 async function verify() {
   const { server, key } = createTimeCubeServer();
   server.listen(0, '127.0.0.1');
@@ -18,6 +44,11 @@ async function verify() {
     await operator.context().route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.origin !== root) return route.abort();
+      if (/^\/vendor\/pdf\/pdf(?:\.worker)?\.mjs$/.test(url.pathname)) {
+        return route.fulfill({
+          path: resolve(__dirname, '../ui', url.pathname.slice(1)), contentType: 'text/javascript',
+        });
+      }
       if (url.pathname.startsWith('/vendor/ocr/')) {
         const assets = resolve(__dirname, '../ui/vendor/ocr');
         const path = resolve(assets, url.pathname.slice('/vendor/ocr/'.length));
@@ -107,6 +138,9 @@ async function verify() {
     });
     assert.equal(recognized.cues[0].name.toUpperCase(), 'STAGE BRIEFING');
     assert.equal(recognized.cues[0].minutes, 5);
+    const importedPdf = await operator.evaluate(bytes =>
+      window.timeCubeRunSheet.readPdf(new Uint8Array(bytes)), sampleRunSheet());
+    assert.deepEqual(importedPdf.cues, [{ name: 'Doors open', minutes: 5 }]);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

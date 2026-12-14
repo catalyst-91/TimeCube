@@ -36,6 +36,34 @@ function rundownChanged() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('timecube:rundown-change'));
 }
 if (typeof window !== 'undefined') {
+  let rehearsalBackup;
+  $('rehearsal').onclick = () => {
+    if (window.timeCubeStandby) {
+      $('status').textContent = 'Disconnect from the primary before starting rehearsal.';
+      return;
+    }
+    if (!window.timeCubeRehearsal && active) {
+      $('status').textContent = 'Finish the live cue before entering rehearsal.';
+      return;
+    }
+    window.timeCubeRehearsal = !window.timeCubeRehearsal;
+    if (window.timeCubeRehearsal) {
+      rehearsalBackup = { cues: validateCues(cues), run: window.timeCubeRundown.checkpoint() };
+      loadCues(rehearsalBackup.cues);
+    } else if (rehearsalBackup) {
+      active = false;
+      window.timeCubeRundown.restore(rehearsalBackup.cues, rehearsalBackup.run);
+      rehearsalBackup = undefined;
+    }
+    for (const id of ['show-library', 'show-start', 'open', 'import-csv', 'message-panel']) {
+      $(id).inert = window.timeCubeRehearsal;
+    }
+    $('rehearsal').textContent = window.timeCubeRehearsal ? 'Exit rehearsal' : 'Enter rehearsal';
+    $('status').textContent = window.timeCubeRehearsal ?
+      'Rehearsal · Show changes and external output are suspended' : 'Live rundown restored';
+    window.dispatchEvent(new Event('timecube:rehearsal-change'));
+    render();
+  };
   window.timeCubeTransport = () => ({
     remaining: cues[index] ? cues[index].minutes * 60000 - time() : 0,
     running: started !== null,
@@ -121,7 +149,7 @@ function tick(){
  const c=cues[index], remaining=c?c.minutes*60000-time():0;
  updateProjection(remaining);
  $('undo-edit').disabled = active || !editHistory.length;
- if (typeof window !== 'undefined' && window.publishConfidence) {
+ if (typeof window !== 'undefined' && !window.timeCubeRehearsal && window.publishConfidence) {
    window.publishConfidence({
      remaining, running: started !== null, messages: window.timeCubeMessages?.(),
      current: (c?.name || '').slice(0, 300),
@@ -130,7 +158,7 @@ function tick(){
  }
  $('clock').textContent=format(remaining);$('clock').classList.toggle('over',remaining<0);
  $('current').textContent=c?.name||'No cue selected';$('upnext').textContent=cues[index+1]?.name||'—';
- $('start').disabled=!c||started!==null;$('hold').disabled=started===null;$('next').disabled=!c||!active;
+ $('start').disabled=!c||started!==null||(typeof window!=='undefined'&&Boolean(window.timeCubeStandby));$('hold').disabled=started===null;$('next').disabled=!c||!active;
  if(display&&!display.closed){try{display.document.getElementById('clock').textContent=format(remaining);display.document.getElementById('clock').style.color=remaining<0?'#ff7777':'#69d7ef';display.document.getElementById('cue').textContent=c?.name||'Waiting'}catch{display=null}}
 }
 $('undo-edit').onclick = () => {
@@ -141,7 +169,7 @@ $('undo-edit').onclick = () => {
 };
 $('show-start').onchange = () => { forecastSecond = -1; tick(); rundownChanged(); };
 $('add').onclick=()=>{if(cues.length===10000)return;rememberEdit();cues.push({name:'New cue',minutes:5});render();rundownChanged()};
-$('start').onclick=()=>{if(cues[index]&&started===null){started=performance.now();active=true;editHistory.length=0;render();rundownChanged()}};
+$('start').onclick=()=>{if(cues[index]&&started===null&&!(typeof window!=='undefined'&&Boolean(window.timeCubeStandby))){started=performance.now();active=true;editHistory.length=0;render();rundownChanged()}};
 $('hold').onclick=()=>{if(started!==null){elapsed=time();started=null;render();rundownChanged()}};
 $('next').onclick=()=>{if(cues[index]&&active){const cue=cues[index];actuals.push({name:cue.name,planned:cue.minutes*60000,actual:time()});index++;elapsed=0;started=null;active=false;render();rundownChanged()}};
 $('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,cues,plannedStart:$('show-start').value},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='timecube-show.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};

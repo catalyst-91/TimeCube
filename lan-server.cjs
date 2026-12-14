@@ -17,6 +17,7 @@ const files = new Map([
   ['/stage-messages.js', ['stage-messages.js', 'text/javascript', true]],
   ['/photo-ocr.js', ['photo-ocr.js', 'text/javascript', true]],
   ['/run-projection.js', ['run-projection.js', 'text/javascript', true]],
+  ['/replication.js', ['replication.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],

@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 *{box-sizing:border-box}body{margin:0;background:#101318;color:#e8edf5;font:15px system-ui,sans-serif}header,footer{display:flex;align-items:center;gap:16px;padding:18px 24px;background:#191e26;border-bottom:1px solid #333b49}header strong{letter-spacing:2px;color:#69d7ef}header span{flex:1;color:#aab5c5}main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:16px;padding:20px}section{background:#191e26;border:1px solid #333b49;border-radius:10px;padding:20px;margin-bottom:16px}.heading,.transport{display:flex;align-items:center;gap:8px}.heading{justify-content:space-between}h2{font-size:18px;margin:8px 0 18px}small{letter-spacing:1.5px;color:#aab5c5}button,.button{background:#283746;border:1px solid #526579;border-radius:5px;color:inherit;padding:10px;cursor:pointer;font:inherit}button:focus-visible,input:focus-visible{outline:2px solid #69d7ef}button:disabled{opacity:.45;cursor:default}#start{background:#12644f}#hold{background:#75501b}#clock{font-size:clamp(48px,7vw,100px);font-variant-numeric:tabular-nums;font-weight:700;color:#69d7ef}#clock.over{color:#ff7777}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #333b49}input{width:100%;background:#101318;color:inherit;border:1px solid #526579;border-radius:4px;padding:8px;font:inherit}tr.active{background:#203d49}footer{color:#aab5c5}p{color:#aab5c5;font-size:13px}@media(max-width:850px){main{grid-template-columns:1fr}header{flex-wrap:wrap}}
 .confidence main { display: grid; text-align: center; justify-items: center; align-content: center; min-height: 95vh; gap: 1rem; }
 .confidence #clock { font-size: clamp(4rem, 24vw, 48vh); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -33,7 +34,7 @@
   @page { margin: 15mm; }
   body { background: white; color: black; }
   body > :not(#report) { display: none; }
-  #report[hidden] { display: block; }
+  #report[hidden] { display: block !important; }
   #report p { color: #444; }
   #report thead { display: table-header-group; }
   #report tr { break-inside: avoid; }

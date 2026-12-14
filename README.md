@@ -98,3 +98,24 @@ Set a planned show start and optional fixed cue times to project the
 remaining rundown. The forecast rolls forward as live cues run and marks
 missed fixed starts. Cue starts remain manual. Undo edit reverses recent
 rundown edits between live cues.
+
+### Controlled standby takeover
+
+Start the desktop display feed with LAN viewing enabled on the primary.
+Enable Share primary checkpoint. On the standby, enter the primary's private
+IP and port and the displayed standby key, then choose Monitor primary.
+The standby reports the age of the last successful update when contact is
+lost and retains that checkpoint in memory. After 4.5 seconds without an
+update, Take over on hold becomes available and loads the
+checkpoint without starting any cue. Confirm that the former primary is out
+of service before resuming the show or starting outputs on the standby.
+Pair standby only on a trusted production network that you control.
+
+Save as template adds a reusable rundown to the show library. Loading a
+template starts a fresh draft. Saving over a named show retains up to six
+prior revisions. Choose a saved revision and load it for review or reuse.
+
+Enter rehearsal copies the rundown into a temporary run and suspends
+live autosave, OSC, confidence updates, and standby checkpoints. Exit
+rehearsal to restore the saved live run. External OSC is restarted only
+through the operator controls.

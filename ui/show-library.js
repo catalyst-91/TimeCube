@@ -3,6 +3,7 @@
 (() => {
   const byId = id => document.getElementById(id);
   const native = window.__TAURI__?.core;
+  const item = (title, value) => new Option(title, value);
   const key = 'timecube-workspace-v1';
   const persistence = native ? {
     read: () => native.invoke('load_workspace'),
@@ -14,14 +15,27 @@
   const name = byId('show-name');
   const shows = byId('saved-shows');
   const status = byId('library-status');
+  const revisions = byId('show-revision');
   let state = { draft: null, shows: [] };
   let writes = Promise.resolve();
   let ready = false;
 
+  function selectedShow() {
+    return state.shows.find(show => show.id === shows.value);
+  }
+  function updateRevisions() {
+    const available = selectedShow()?.revisions || [];
+    const label = new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    revisions.replaceChildren(...available.map((entry, index) =>
+      item(label.format(entry.at), String(index))));
+    byId('snapshot-tools').hidden = !available.length;
+  }
+
   function updateList(selected) {
     shows.replaceChildren(new Option('Select a saved show', ''));
-    for (const show of state.shows) shows.add(new Option(show.title, show.id));
+    for (const show of state.shows) shows.add(item(show.template ? `${show.title} · Template` : show.title, show.id));
     shows.value = selected ?? '';
+    updateRevisions();
   }
 
   function persist(success) {
@@ -45,15 +59,21 @@
   }
 
   function saveDraft() {
-    if (!ready) return;
+    if (!ready || window.timeCubeRehearsal) return;
     state.draft = checkpoint();
     persist('Draft autosaved');
   }
 
-  function saveShow(asCopy) {
-    if (!ready) return;
-    const selected = asCopy ? null : state.shows.find(show => show.id === shows.value);
-    const show = { ...draft(), id: selected?.id ?? crypto.randomUUID() };
+  function saveShow(asCopy, template = false) {
+    if (!ready || window.timeCubeRehearsal) return;
+    const selected = asCopy ? null : selectedShow();
+    const prior = selected && {
+      title: selected.title, cues: selected.cues, plannedStart: selected.plannedStart, at: Date.now(),
+    };
+    const show = {
+      ...draft(), id: selected?.id ?? crypto.randomUUID(), template: selected?.template ?? template,
+      revisions: prior ? [prior, ...(selected.revisions || [])].slice(0, 6) : [],
+    };
     state.shows = selected ? state.shows.map(item => item.id === show.id ? show : item) :
       [...state.shows, show];
     state.draft = checkpoint();
@@ -65,19 +85,25 @@
   window.addEventListener('timecube:rundown-change', saveDraft);
   byId('save-show').addEventListener('click', () => saveShow(false));
   byId('save-copy').addEventListener('click', () => saveShow(true));
-  byId('load-show').addEventListener('click', () => {
-    const show = state.shows.find(item => item.id === shows.value);
-    if (!ready || !show) return;
+  byId('save-template').addEventListener('click', () => saveShow(true, true));
+  shows.addEventListener('change', updateRevisions);
+
+  function openShow(show) {
+    if (!ready || !show || window.timeCubeRehearsal) return;
     try {
       window.timeCubeRundown.load(show.cues);
       name.value = show.title;
       byId('show-start').value = show.plannedStart || '';
       state.draft = checkpoint();
+      if (show.template) updateList();
       persist(`Loaded ${show.title} · Ready`);
     } catch (error) {
       status.textContent = error.message;
     }
-  });
+  }
+  byId('load-show').addEventListener('click', () => openShow(selectedShow()));
+  byId('load-revision').addEventListener('click', () =>
+    openShow(selectedShow()?.revisions?.[Number(revisions.value)]));
 
   async function restore() {
     const panel = byId('show-library');
@@ -97,6 +123,9 @@
           ...show,
           title: typeof show.title === 'string' ? show.title : 'Untitled show',
           cues: window.timeCubeRundown.validate(show.cues),
+          revisions: Array.isArray(show.revisions) ? show.revisions.filter(entry =>
+            Number.isFinite(entry?.at) && Math.abs(entry.at) <= 8640000000000000 &&
+            Array.isArray(entry.cues)).slice(0, 6) : [],
         });
         state = { draft: data.draft && clean(data.draft), shows: data.shows.map(clean) };
         if (state.draft) {

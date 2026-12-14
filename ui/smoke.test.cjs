@@ -36,3 +36,15 @@ test('saves a running cue checkpoint and restores on hold without advancing',()=
  b.get('start').onclick();b.advance(1000);
  assert.equal(b.get('clock').textContent,'04:57');
 });
+
+test('rehearsal finishes cues in isolation and restores live actuals',()=>{
+ const a=setup();a.get('add').onclick();a.get('add').onclick();
+ a.get('start').onclick();a.advance(1500);a.get('next').onclick();
+ a.get('rehearsal').onclick();
+ assert.equal(a.rundown.actuals().length,0);
+ a.get('start').onclick();a.advance(2500);
+ a.get('rehearsal').onclick();
+ assert.equal(a.rundown.checkpoint().index,1);
+ assert.equal(a.rundown.actuals()[0].actual,1500);
+ assert.equal(a.rundown.checkpoint().active,false);
+});

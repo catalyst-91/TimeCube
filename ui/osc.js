@@ -12,12 +12,12 @@
   let pending = false;
 
   async function poll() {
-    if (pending || !interval) return;
+    if (pending || !interval || window.timeCubeRehearsal) return;
     const connection = interval;
     pending = true;
     try {
       const commands = await native.invoke('poll_osc', window.timeCubeTransport());
-      if (connection !== interval) return;
+      if (connection !== interval || window.timeCubeRehearsal) return;
       for (const action of commands) {
         if (['start', 'hold', 'next'].includes(action)) byId(action).click();
       }
@@ -29,6 +29,9 @@
     }
   }
 
+  window.addEventListener('timecube:rehearsal-change', () => {
+    if (window.timeCubeRehearsal && interval && !button.disabled) button.click();
+  });
   byId('osc-settings').hidden = false;
   button.onclick = async () => {
     button.disabled = true;
@@ -38,6 +41,7 @@
         interval = undefined;
         await native.invoke('stop_osc');
       } else {
+        if (window.timeCubeRehearsal) throw new Error('Exit rehearsal before enabling OSC.');
         await native.invoke('start_osc', { listen: listen.value.trim(), feedback: feedback.value.trim() });
         interval = setInterval(poll, 100);
       }

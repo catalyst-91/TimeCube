@@ -8,6 +8,7 @@
   const listen = byId('osc-listen');
   const feedback = byId('osc-feedback');
   const status = byId('osc-status');
+  const arm = byId('arm-osc-cues');
   let interval;
   let pending = false;
 
@@ -29,6 +30,14 @@
     }
   }
 
+  window.timeCubeSendCue = async address => {
+    if (!interval || !arm.checked || window.timeCubeRehearsal || window.timeCubeStandby) return;
+    try {
+      await native.invoke('send_osc_cue', { address });
+    } catch (error) {
+      byId('status').textContent = `OSC action could not send. ${error}`;
+    }
+  };
   window.addEventListener('timecube:rehearsal-change', () => {
     if (window.timeCubeRehearsal && interval && !button.disabled) button.click();
   });
@@ -39,6 +48,7 @@
       if (interval) {
         clearInterval(interval);
         interval = undefined;
+        arm.checked = false;
         await native.invoke('stop_osc');
       } else {
         if (window.timeCubeRehearsal) throw new Error('Exit rehearsal before enabling OSC.');

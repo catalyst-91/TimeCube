@@ -15,6 +15,7 @@
   const name = byId('show-name');
   const shows = byId('saved-shows');
   const status = byId('library-status');
+  const rundown = window.timeCubeRundown;
   const revisions = byId('show-revision');
   let state = { draft: null, shows: [] };
   let writes = Promise.resolve();
@@ -51,11 +52,11 @@
   }
 
   function draft() {
-    return { title: name.value.trim() || 'Untitled show', plannedStart: byId('show-start').value, cues: window.timeCubeRundown.read() };
+    return { title: name.value.trim() || 'Untitled show', plannedStart: byId('show-start').value, cues: rundown.read(), stageData: rundown.readStages?.(false) };
   }
 
   function checkpoint() {
-    return { ...draft(), run: window.timeCubeRundown.checkpoint() };
+    return { ...draft(), run: rundown.checkpoint(), stageData: rundown.readStages?.(true) };
   }
 
   function saveDraft() {
@@ -68,7 +69,7 @@
     if (!ready || window.timeCubeRehearsal) return;
     const selected = asCopy ? null : selectedShow();
     const prior = selected && {
-      title: selected.title, cues: selected.cues, plannedStart: selected.plannedStart, at: Date.now(),
+      title: selected.title, cues: selected.cues, plannedStart: selected.plannedStart, stageData: selected.stageData, at: Date.now(),
     };
     const show = {
       ...draft(), id: selected?.id ?? crypto.randomUUID(), template: selected?.template ?? template,
@@ -91,7 +92,11 @@
   function openShow(show) {
     if (!ready || !show || window.timeCubeRehearsal) return;
     try {
-      window.timeCubeRundown.load(show.cues);
+      if (show.stageData) rundown.loadStages(show.stageData);
+      else if (rundown.loadStages) rundown.loadStages({ selected: 'main', stages: [{
+        id: 'main', name: 'Main stage', cues: show.cues, plannedStart: show.plannedStart,
+      }] });
+      else rundown.load(show.cues);
       name.value = show.title;
       byId('show-start').value = show.plannedStart || '';
       state.draft = checkpoint();
@@ -129,7 +134,8 @@
         });
         state = { draft: data.draft && clean(data.draft), shows: data.shows.map(clean) };
         if (state.draft) {
-          window.timeCubeRundown.restore(state.draft.cues, state.draft.run);
+          if (state.draft.stageData) rundown.loadStages(state.draft.stageData, true);
+          else rundown.restore(state.draft.cues, state.draft.run);
           name.value = state.draft.title;
           byId('show-start').value = state.draft.plannedStart || '';
         }

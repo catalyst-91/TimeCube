@@ -23,24 +23,60 @@ document.addEventListener('fullscreenchange', () => {
 const audience = byId('audience');
 const layout = byId('layout');
 const wallClock = byId('wall-clock');
+const analogClock = byId('analog-clock');
+const clockSize = byId('clock-size');
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium', dateStyle: 'medium' });
 const params = new URLSearchParams(location.hash.slice(1));
 if (['presenter', 'green-room', 'stage'].includes(params.get('audience'))) audience.value = params.get('audience');
-if (['countdown', 'split', 'clock'].includes(params.get('layout'))) layout.value = params.get('layout');
+if (['countdown', 'split', 'clock', 'analog'].includes(params.get('layout'))) layout.value = params.get('layout');
+
+const size = Number(params.get('size'));
+if (size >= 60 && size <= 120) clockSize.value = String(size);
+
+function drawAnalog(now) {
+  const context = analogClock.getContext('2d');
+  if (!context) return;
+  const center = analogClock.width / 2;
+  context.clearRect(0, 0, analogClock.width, analogClock.height);
+  context.save();
+  context.translate(center, center);
+  function line(ticks, start, end, color, width) {
+    const angle = (ticks / 60) * Math.PI * 2 - Math.PI / 2;
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.beginPath();
+    context.moveTo(Math.cos(angle) * start, Math.sin(angle) * start);
+    context.lineTo(Math.cos(angle) * end, Math.sin(angle) * end);
+    context.stroke();
+  }
+  for (let tick = 0; tick < 60; tick++) {
+    line(tick, tick % 5 === 0 ? 168 : 182, 190, '#aab5c5', tick % 5 === 0 ? 4 : 2);
+  }
+  context.lineCap = 'round';
+  line((now.getHours() % 12) * 5 + now.getMinutes() / 12, 0, 100, '#e8edf5', 11);
+  line(now.getMinutes() + now.getSeconds() / 60, 0, 145, '#e8edf5', 7);
+  line(now.getSeconds(), 0, 157, '#69d7ef', 3);
+  context.restore();
+}
 
 function updateLayout() {
   document.body.dataset.layout = layout.value;
+  document.body.style.setProperty('--countdown-scale', String(Number(clockSize.value) / 100));
   wallClock.hidden = layout.value === 'countdown';
-  byId('clock').hidden = layout.value === 'clock';
-  if (!wallClock.hidden) wallClock.textContent = clockFormat.format(new Date());
+  analogClock.hidden = layout.value !== 'analog';
+  byId('clock').hidden = layout.value === 'clock' || layout.value === 'analog';
+  const now = new Date();
+  if (!wallClock.hidden) wallClock.textContent = clockFormat.format(now);
+  if (!analogClock.hidden) drawAnalog(now);
 }
 function updateSettings() {
-  const selected = new URLSearchParams({ audience: audience.value, layout: layout.value });
+  const selected = new URLSearchParams({ audience: audience.value, layout: layout.value, size: clockSize.value });
   history.replaceState(null, '', '#' + selected);
   updateLayout();
 }
 audience.onchange = updateSettings;
 layout.onchange = updateSettings;
+clockSize.oninput = updateSettings;
 updateLayout();
 setInterval(updateLayout, 1000);
 

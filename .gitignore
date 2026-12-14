@@ -3,3 +3,6 @@
 /src-tauri/target/
 /.build-ocr/
 /ui/vendor/ocr/
+/integrations/stream-deck/com.boothproductions.timecube.sdPlugin/assets/
+/*.streamDeckPlugin
+/.build-browser/

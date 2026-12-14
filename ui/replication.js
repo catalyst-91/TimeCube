@@ -21,6 +21,7 @@
   function draft() {
     return {
       cues: rundown.read(),
+      stageData: rundown.readStages(true),
       run: rundown.checkpoint(),
       title: byId('show-name').value,
       plannedStart: byId('show-start').value,
@@ -109,7 +110,7 @@
 
   byId('standby-form').onsubmit = event => {
     event.preventDefault();
-    if (window.timeCubeRehearsal || rundown.checkpoint().active) {
+    if (window.timeCubeRehearsal || rundown.anyStageActive()) {
       status.textContent = 'Finish the local cue before connecting as standby.';
       return;
     }
@@ -130,7 +131,8 @@
     if (!replica) return;
     const recovered = replica;
     try {
-      rundown.restore(recovered.cues, recovered.run);
+      if (recovered.stageData) rundown.loadStages(recovered.stageData, true);
+      else rundown.restore(recovered.cues, recovered.run);
       if (typeof recovered.title === 'string') byId('show-name').value = recovered.title;
       if (typeof recovered.plannedStart === 'string') byId('show-start').value = recovered.plannedStart;
       disconnectReplica();

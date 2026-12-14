@@ -119,3 +119,29 @@ Enter rehearsal copies the rundown into a temporary run and suspends
 live autosave, OSC, confidence updates, and standby checkpoints. Exit
 rehearsal to restore the saved live run. External OSC is restarted only
 through the operator controls.
+
+### Stream Deck and Companion
+
+The Stream Deck preview package targets Stream Deck 7.1 on Windows and macOS.
+Run Time Cube on the same computer, start its local display feed, and enable OSC
+using the loopback defaults. Add the Countdown / Hold key for timer feedback
+and start/hold control, and add the Finish Cue key to advance manually.
+
+Companion can send the documented OSC cues using its generic OSC connection.
+Set the Time Cube OSC feedback address to the Companion host and listen port
+if receiving OSC status with a compatible connection. This setup uses the
+generic OSC connection rather than a dedicated Companion module.
+
+Add stage creates a separate rundown and transport. Selecting a stage shows
+its cues and routes that stage to the confidence display, OSC feedback, and
+Stream Deck. A cue can keep running while another stage is selected. Named
+shows, rundown files and checkpoints preserve stage definitions. Loading a
+named show or exported file resets transport, and restoring a checkpoint
+holds any interrupted cues across stages.
+
+Cue details include operator notes, PowerPoint or video readiness, and an
+optional outgoing OSC address. Start OSC and explicitly arm outgoing cue
+actions to send that address to the configured feedback endpoint on the
+first start of a cue. Loading, resuming, recovery and rehearsal do not
+send cue actions. Export audit log records start, resume, hold and finish
+events for the selected stage.

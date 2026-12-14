@@ -52,3 +52,30 @@ jobs:
             src-tauri/target/release/bundle/dmg/*.dmg
             TimeCube-macOS-app.zip
           if-no-files-found: error
+
+  stream-deck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test integrations/stream-deck/plugin.test.cjs
+      - run: python3 tools/prepare-stream-deck-icons.py
+      - run: npx --yes --package @elgato/cli@1.10.7 streamdeck pack integrations/stream-deck/com.boothproductions.timecube.sdPlugin --no-update-check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-cube-stream-deck-preview
+          path: '*.streamDeckPlugin'
+          if-no-files-found: error
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --prefix .build-browser playwright@1.51.1
+      - run: npm exec --prefix .build-browser -- playwright install --with-deps chromium
+      - run: node tools/browser-smoke.cjs

@@ -96,6 +96,16 @@
     download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'timecube-actuals.csv');
   });
 
+  byId('export-audit').addEventListener('click', () => {
+    const events = window.timeCubeRundown.audit();
+    if (!events.length) {
+      status.textContent = 'Start a cue before exporting the audit log.';
+      return;
+    }
+    const payload = events.map(entry => ({ ...entry, at: new Date(entry.at).toISOString() }));
+    download(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'timecube-audit.json');
+  });
+
   byId('print-report').addEventListener('click', () => {
     const actuals = records();
     if (!actuals.length) return;

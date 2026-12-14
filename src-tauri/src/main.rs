@@ -70,6 +70,7 @@ fn main() {
             osc::start_osc,
             osc::stop_osc,
             osc::poll_osc,
+            osc::send_osc_cue,
             documents::import_document,
             documents::export_xlsx,
         ])

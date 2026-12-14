@@ -48,3 +48,17 @@
 .rundown-scroll th:first-child { min-width: 0; }
 .rundown #show-start { width: auto; margin-bottom: .75rem; }
 .schedule-conflict { color: #ff9a9a; font-weight: 600; }
+
+.stage-picker { display: flex; align-items: end; flex-wrap: wrap; gap: .65rem; margin-bottom: .75rem; }
+.stage-picker select { display: block; color: #e8edf5; background: #101318; border: 1px solid #526579; border-radius: .25rem; padding: .5rem; }
+
+.rundown details input, .rundown details select { display: block; min-width: 9rem; margin-top: .35rem; }
+.rundown details summary { cursor: pointer; }
+.rundown summary[data-media-status="received"] { color: #ffcb82; }
+.rundown summary[data-media-status="tested"] { color: #8ce3b3; }
+#arm-osc-cues { width: auto; }
+
+.confidence #clock { font-size: clamp(3rem, calc(24vw * var(--countdown-scale, 1)), 48vh); }
+.confidence[data-layout="split"] #clock { font-size: clamp(3rem, calc(20vw * var(--countdown-scale, 1)), 36vh); }
+.confidence #analog-clock { width: min(52vh, 80vw); }
+.display-options input[type="range"] { display: block; width: 9rem; padding: 0; }

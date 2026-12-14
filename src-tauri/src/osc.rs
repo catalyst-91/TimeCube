@@ -103,6 +103,21 @@ pub fn poll_osc(
     Ok(commands)
 }
 
+#[tauri::command]
+pub fn send_osc_cue(state: State<'_, OscState>, address: String) -> Result<(), String> {
+    let suffix = address.strip_prefix('/').ok_or("OSC address must start with /")?;
+    if suffix.is_empty() || suffix.len() > 95 || !suffix.bytes().all(|byte|
+        byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'/' | b'-')) {
+        return Err("Invalid OSC cue address".into());
+    }
+    let osc = state.0.lock().map_err(|error| error.to_string())?;
+    let connection = osc.as_ref().ok_or("OSC is stopped")?;
+    let packet = OscPacket::Message(OscMessage { addr: address, args: Vec::new() });
+    let bytes = encoder::encode(&packet).map_err(|error| error.to_string())?;
+    connection.socket.send_to(&bytes, connection.feedback).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

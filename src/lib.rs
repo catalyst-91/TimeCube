@@ -1,3 +1,4 @@
+pub mod report;
 pub mod show;
 pub mod schedule;
 use std::time::{Duration, Instant};

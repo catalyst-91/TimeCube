@@ -18,5 +18,8 @@
   <button id="cancel-import">Cancel</button>
 </section>
 <main><section class="rundown"><div class="heading"><h2>Show rundown</h2><button id="add">+ Add cue</button></div><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
-<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section></aside></main>
+<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><div id="native-display-settings" hidden>
+  <label><input id="enable-lan" type="checkbox"> Allow viewing over LAN</label>
+  <button id="toggle-display-server">Start display feed</button>
+</div><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section></aside></main>
 <footer id="status" role="status">Ready · No external cues enabled</footer><script src="operator-lan.js"></script><script src="app.js"></script><script src="show-library.js"></script><script src="rundown-csv.js"></script><script src="import-export.js"></script></body></html>

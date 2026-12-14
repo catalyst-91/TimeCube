@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod confidence;
+
 use std::path::PathBuf;
 use tauri::{Manager, State};
 use timecube_core::storage::Library;
@@ -51,7 +53,14 @@ fn main() {
             app.manage(DatabasePath(path));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![load_workspace, save_workspace])
+        .manage(confidence::DisplayState::default())
+        .invoke_handler(tauri::generate_handler![
+            load_workspace,
+            save_workspace,
+            confidence::start_confidence,
+            confidence::stop_confidence,
+            confidence::publish_confidence,
+        ])
         .run(tauri::generate_context!())
         .expect("Time Cube could not start");
 }

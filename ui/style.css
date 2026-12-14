@@ -10,3 +10,6 @@
 
 #import-preview { margin: 1rem; padding: 1rem; border: 1px solid #455369; border-radius: .35rem; }
 #import-rows { max-height: 14rem; overflow: auto; }
+
+#native-display-settings { margin-top: .75rem; }
+#native-display-settings input { width: auto; }

@@ -29,6 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer and portable executable
         if: runner.os == 'Windows'
         run: npx --yes @tauri-apps/cli@2 build --ci --no-sign --bundles nsis

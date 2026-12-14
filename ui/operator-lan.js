@@ -1,6 +1,52 @@
 'use strict';
 
-if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
+const nativeDisplay = window.__TAURI__?.core;
+if (nativeDisplay) {
+  const settings = document.getElementById('native-display-settings');
+  const button = document.getElementById('toggle-display-server');
+  const lan = document.getElementById('enable-lan');
+  const status = document.getElementById('lan-status');
+  settings.hidden = false;
+  status.textContent = 'Start the display feed to show the countdown in a browser.';
+  let active = false;
+  let pending = false;
+  let lastSent = -Infinity;
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      if (active) {
+        await nativeDisplay.invoke('stop_confidence');
+        active = false;
+        status.textContent = 'Display feed stopped';
+      } else {
+        const url = await nativeDisplay.invoke('start_confidence', { lan: lan.checked });
+        active = true;
+        status.textContent = lan.checked ?
+          `Local display ${url} · For another device, replace 127.0.0.1 with this computer’s LAN address.` :
+          `Local display ${url}`;
+      }
+      lan.disabled = active;
+      button.textContent = active ? 'Stop display feed' : 'Start display feed';
+    } catch (error) {
+      status.textContent = `Could not change the display feed. ${error}`;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  window.publishConfidence = async snapshot => {
+    const now = performance.now();
+    if (!active || pending || now - lastSent < 250) return;
+    lastSent = now;
+    pending = true;
+    try {
+      await nativeDisplay.invoke('publish_confidence', { snapshot });
+    } catch (error) {
+      status.textContent = `Could not update the display feed. ${error}`;
+    } finally {
+      pending = false;
+    }
+  };
+} else if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
   const token = new URLSearchParams(location.hash.slice(1)).get('operator');
   const status = document.getElementById('lan-status');
   if (token) {

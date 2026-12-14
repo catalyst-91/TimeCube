@@ -44,3 +44,8 @@ A standalone executable or extracted app bundle accepts `--portable` to
 store its database in a writable `TimeCubeData` directory next to the
 executable or app bundle. Keep that directory with the portable build and
 quit the app before disconnecting the drive.
+
+In the desktop operator, Start display feed serves the confidence page on
+port 3210. Enable Allow viewing over LAN before starting the feed to allow
+viewers on the same trusted network. Close the Node preview before starting
+the desktop feed if both use port 3210.

@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod confidence;
+mod osc;
 
 use std::path::PathBuf;
 use tauri::{Manager, State};
@@ -54,12 +55,16 @@ fn main() {
             Ok(())
         })
         .manage(confidence::DisplayState::default())
+        .manage(osc::OscState::default())
         .invoke_handler(tauri::generate_handler![
             load_workspace,
             save_workspace,
             confidence::start_confidence,
             confidence::stop_confidence,
             confidence::publish_confidence,
+            osc::start_osc,
+            osc::stop_osc,
+            osc::poll_osc,
         ])
         .run(tauri::generate_context!())
         .expect("Time Cube could not start");

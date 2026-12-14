@@ -49,3 +49,22 @@ In the desktop operator, Start display feed serves the confidence page on
 port 3210. Enable Allow viewing over LAN before starting the feed to allow
 viewers on the same trusted network. Close the Node preview before starting
 the desktop feed if both use port 3210.
+
+### Desktop OSC
+
+Start OSC from the operator panel. The defaults listen on loopback UDP
+port 9000 and send feedback to loopback UDP port 9001. To pair a controller
+on the trusted show network, use the Time Cube machine's LAN IP and port
+as the listen address and the controller's IP and port for feedback. Commands
+are accepted only from that controller IP.
+
+| Incoming OSC address | Action |
+| --- | --- |
+| `/timecube/start` | Start or resume current cue |
+| `/timecube/hold` | Hold current cue |
+| `/timecube/finish` | Finish current cue |
+
+Send immediate OSC messages with no argument, integer `1`, or boolean
+`true`. Feedback is an immediate OSC bundle of
+`/timecube/status/remaining_ms` (signed integer),
+`/timecube/status/running` (0 or 1), and `/timecube/status/cue` (string).

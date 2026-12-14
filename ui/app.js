@@ -24,6 +24,11 @@ function rundownChanged() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('timecube:rundown-change'));
 }
 if (typeof window !== 'undefined') {
+  window.timeCubeTransport = () => ({
+    remaining: cues[index] ? cues[index].minutes * 60000 - time() : 0,
+    running: started !== null,
+    cue: cues[index]?.name || '',
+  });
   window.timeCubeRundown = { read: () => validateCues(cues), validate: validateCues, load: loadCues, actuals: () => actuals.slice() };
 }
 function render(){

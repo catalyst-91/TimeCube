@@ -12,6 +12,7 @@ const files = new Map([
   ['/show-library.js', ['show-library.js', 'text/javascript', true]],
   ['/rundown-csv.js', ['rundown-csv.js', 'text/javascript', true]],
   ['/import-export.js', ['import-export.js', 'text/javascript', true]],
+  ['/osc.js', ['osc.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],

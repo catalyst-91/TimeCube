@@ -128,6 +128,9 @@ async function verify() {
     assert.deepEqual(overflow, { wrap: 'nowrap', clipped: true, overflow: 'ellipsis' });
     await viewer.reload();
     await viewer.locator('body[data-layout="split-analog"]').waitFor();
+    await outputTwo.getByRole('button', { name: 'Remove output' }).click();
+    await secondViewer.getByText('Output closed', { exact: true }).waitFor();
+    assert.equal(await viewer.locator('body').getAttribute('data-layout'), 'split-analog');
     await secondViewer.close();
     await operator.locator('#import-csv').setInputFiles({
       name: 'rundown.csv', mimeType: 'text/csv', buffer: Buffer.from('Description,DUR\nWelcome,3:00'),

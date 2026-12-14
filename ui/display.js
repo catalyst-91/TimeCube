@@ -7,6 +7,7 @@ const states = {
   waiting: 'Waiting for the operator',
 };
 const nativeDisplay = window.__TAURI__?.core;
+const panels = document.querySelector('.confidence-panels');
 const wallClock = byId('wall-clock');
 const analogClock = byId('analog-clock');
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium', dateStyle: 'medium' });
@@ -67,7 +68,18 @@ updateWallClock();
 setInterval(updateWallClock, 1000);
 
 function render(state) {
-  const configured = Object.hasOwn(state.outputs ?? {}, outputId) ? state.outputs[outputId] : defaults;
+  const managed = /^\d{1,5}$/.test(outputId);
+  const available = state.outputs !== undefined && Object.hasOwn(state.outputs, outputId);
+  const closed = managed && state.status !== 'waiting' && !available;
+  const connection = byId('connection');
+  panels.hidden = closed;
+  if (closed) {
+    connection.hidden = false;
+    connection.textContent = 'Output closed';
+    byId('messages').hidden = true;
+    return;
+  }
+  const configured = available ? state.outputs[outputId] : defaults;
   const updated = {
     audience: audiences.includes(configured?.audience) ? configured.audience : defaults.audience,
     layout: layouts.includes(configured?.layout) ? configured.layout : defaults.layout,
@@ -81,7 +93,6 @@ function render(state) {
     profile = updated;
   }
 
-  const connection = byId('connection');
   connection.hidden = state.status === 'live';
   connection.textContent = states[state.status];
   const messages = [state.messages?.all, state.messages?.[profile.audience]].filter(Boolean).join(' · ');

@@ -1,3 +1,4 @@
+pub mod show;
 pub mod schedule;
 use std::time::{Duration, Instant};
 #[derive(Debug, Default)]

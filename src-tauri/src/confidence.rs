@@ -21,6 +21,15 @@ pub struct Snapshot {
     running: bool,
     #[serde(default)]
     messages: BTreeMap<String, String>,
+    #[serde(default)]
+    outputs: BTreeMap<String, OutputProfile>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct OutputProfile {
+    audience: String,
+    layout: String,
+    size: u16,
 }
 
 type Feed = Arc<Mutex<Option<(Snapshot, Instant)>>>;
@@ -80,6 +89,7 @@ fn current_state(feed: &Feed) -> Vec<u8> {
         "next": snapshot.next,
         "running": snapshot.running,
         "messages": snapshot.messages,
+        "outputs": snapshot.outputs,
         "remaining": snapshot.remaining,
     }))
     .unwrap_or_else(|_| br#"{"status":"waiting"}"#.to_vec())
@@ -163,6 +173,14 @@ pub fn publish_confidence(state: State<'_, DisplayState>, snapshot: Snapshot) ->
         !matches!(target.as_str(), "all" | "presenter" | "green-room" | "stage") || message.len() > 640
     }) {
         return Err("Invalid confidence message".into());
+    }
+    if snapshot.outputs.len() > 12 || snapshot.outputs.iter().any(|(id, profile)| {
+        id.is_empty() || id.len() > 5 || !id.bytes().all(|byte| byte.is_ascii_digit()) ||
+            !matches!(profile.audience.as_str(), "presenter" | "green-room" | "stage") ||
+            !matches!(profile.layout.as_str(), "countdown" | "split" | "clock" | "analog" | "split-analog") ||
+            !(60..=120).contains(&profile.size)
+    }) {
+        return Err("Invalid output profile".into());
     }
     *state.1.lock().map_err(|error| error.to_string())? = Some((snapshot, Instant::now()));
     Ok(())
@@ -272,7 +290,7 @@ mod tests {
         assert_eq!(route(&Method::Post, "/api/state", &feed).status_code(), StatusCode(405));
         assert_eq!(route(&Method::Get, "/", &feed).status_code(), StatusCode(404));
         *feed.lock().unwrap() = Some((
-            Snapshot { current: "Doors".into(), next: String::new(), remaining: 5000.0, running: true, messages: BTreeMap::new() },
+            Snapshot { current: "Doors".into(), next: String::new(), remaining: 5000.0, running: true, messages: BTreeMap::new(), outputs: BTreeMap::new() },
             Instant::now() - Duration::from_secs(4),
         ));
         let stale: serde_json::Value = serde_json::from_slice(&current_state(&feed)).unwrap();

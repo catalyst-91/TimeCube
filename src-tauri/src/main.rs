@@ -46,6 +46,15 @@ fn portable_directory() -> std::io::Result<PathBuf> {
 
 fn main() {
     tauri::Builder::default()
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                for (label, output) in window.app_handle().webview_windows() {
+                    if label.starts_with("confidence-output-") {
+                        let _ = output.close();
+                    }
+                }
+            }
+        })
         .setup(|app| {
             let smoke = smoke::SmokeTest::new(std::env::args_os().any(|arg| arg == "--smoke-test"))?;
             let directory = if let Some(path) = smoke.directory_path() {
@@ -74,7 +83,7 @@ fn main() {
             confidence::read_local_confidence,
             monitor::list_monitors,
             monitor::open_local_confidence,
-            monitor::toggle_confidence_fullscreen,
+            monitor::close_local_confidence,
             confidence::enable_replication,
             confidence::disable_replication,
             confidence::publish_checkpoint,

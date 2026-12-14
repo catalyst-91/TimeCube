@@ -188,6 +188,19 @@ listed durations and elapsed clock time. It uses the listed durations
 when both values are available. Rows with only a start time are imported
 as zero-duration cues for review.
 
-On a confidence display, choose **50/50 countdown and analogue clock**
-under Layout. The two panels sit side by side on landscape displays and
+In the operator window, choose **50/50 countdown and analogue clock**
+under an output’s Layout setting. The two panels sit side by side on landscape displays and
 stack on portrait displays.
+
+### Manage confidence outputs
+
+In the operator window, use **Confidence outputs** to add and configure
+independent outputs. Each output has its own layout, audience and countdown
+size. Layout, audience and size changes are sent to open windows as you make
+them. For a desktop output, choose a monitor and fullscreen setting, then
+use **Open / apply placement**. **Close window** closes the desktop output
+while keeping its settings. For a remote screen, start the network display
+feed and open that output’s **Viewer link** on the remote browser.
+
+Output windows contain the presentation only. Long labels remain on one
+line with an ellipsis when they exceed the available width.

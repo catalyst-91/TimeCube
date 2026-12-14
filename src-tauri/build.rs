@@ -8,7 +8,7 @@ fn main() {
         "read_local_confidence",
         "list_monitors",
         "open_local_confidence",
-        "toggle_confidence_fullscreen",
+        "close_local_confidence",
         "enable_replication",
         "disable_replication",
         "publish_checkpoint",

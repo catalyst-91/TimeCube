@@ -30,6 +30,7 @@ const files = new Map([
 const staleAfter = 3500;
 const clockLimit = 86400000;
 
+const outputLayouts = new Set(['countdown', 'split', 'clock', 'analog', 'split-analog']);
 const audiences = new Set(['all', 'presenter', 'green-room', 'stage']);
 
 function validMessages(messages) {
@@ -38,11 +39,20 @@ function validMessages(messages) {
       audiences.has(target) && typeof message === 'string' && message.length <= 160));
 }
 
+function validOutputs(outputs) {
+  if (outputs === undefined) return true;
+  if (!outputs || typeof outputs !== 'object' || Array.isArray(outputs)) return false;
+  const entries = Object.entries(outputs);
+  return entries.length <= 12 && entries.every(([id, profile]) =>
+    /^\d{1,5}$/.test(id) && profile && ['presenter', 'green-room', 'stage'].includes(profile.audience) &&
+    outputLayouts.has(profile.layout) && Number.isInteger(profile.size) && profile.size >= 60 && profile.size <= 120);
+}
+
 function validSnapshot(value) {
   return value && typeof value.current === 'string' && value.current.length <= 300 &&
     typeof value.next === 'string' && value.next.length <= 300 &&
     Number.isFinite(value.remaining) && value.remaining <= clockLimit &&
-    typeof value.running === 'boolean' && validMessages(value.messages);
+    typeof value.running === 'boolean' && validMessages(value.messages) && validOutputs(value.outputs);
 }
 
 function createTimeCubeServer({ key = randomBytes(32).toString('hex'), now = () => performance.now() } = {}) {
@@ -86,8 +96,8 @@ function createTimeCubeServer({ key = randomBytes(32).toString('hex'), now = () 
         }
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         if (!validSnapshot(value)) return json(400, { error: 'Invalid snapshot' });
-        const { current, next, remaining, running, messages } = value;
-        snapshot = { current, next, remaining, running, messages };
+        const { current, next, remaining, running, messages, outputs } = value;
+        snapshot = { current, next, remaining, running, messages, outputs };
         receivedAt = now();
         return json(200, { status: 'accepted' });
       } catch {

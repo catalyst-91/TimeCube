@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let cues=[], actuals=[], index=0, elapsed=0, started=null, active=false, display=null;
+let cues=[], actuals=[], index=0, elapsed=0, started=null, active=false;
 const otherStages = new Map();
 let stageId = 'main';
 let stageName = 'Main stage';
@@ -329,7 +329,6 @@ function tick(){
  $('cue-notes').textContent=c?.notes||'';
  $('current').textContent=c?.name||'No cue selected';$('upnext').textContent=cues[index+1]?.name||'—';
  $('start').disabled=!c||started!==null||(typeof window!=='undefined'&&Boolean(window.timeCubeStandby));$('hold').disabled=started===null;$('next').disabled=!c||!active;
- if(display&&!display.closed){try{display.document.getElementById('clock').textContent=format(remaining);display.document.getElementById('clock').style.color=remaining<0?'#ff7777':'#69d7ef';display.document.getElementById('cue').textContent=c?.name||'Waiting'}catch{display=null}}
 }
 $('stage-select').onchange = () => {
   const selected = otherStages.get($('stage-select').value);
@@ -427,7 +426,6 @@ $('open').onchange = async () => {
     $('open').value = '';
   }
 };
-$('display').onclick=()=>{if(window.timeCubeOpenDisplay){window.timeCubeOpenDisplay();return}display=window.open('','timecube-confidence','width=800,height=500');if(!display){$('status').textContent='Display popup blocked';return}display.document.open();display.document.write('<!doctype html><title>Confidence display</title><body style="background:#101318;color:#e8edf5;text-align:center;font: bold 6vw system-ui"><div id="clock" style="font-size:20vw"></div><div id="cue"></div></body>');display.document.close();tick()};
 setInterval(tick,100);
 setInterval(() => {
   if (started !== null || [...otherStages.values()].some(stage => stage.started !== null)) rundownChanged();

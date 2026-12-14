@@ -82,7 +82,7 @@ async function verify() {
     viewer.on('pageerror', error => errors.push(error.message));
     await Promise.all([
       operator.goto(`${root}/#operator=${key}`),
-      viewer.goto(`${root}/display#audience=stage&layout=split`),
+      viewer.goto(`${root}/display#output=1`),
     ]);
     await operator.locator('#desktop-shell > header').waitFor();
     await operator.getByText('Show library ready').waitFor();
@@ -90,23 +90,45 @@ async function verify() {
     await operator.getByRole('textbox', { name: 'Cue name' }).fill('Welcome');
     await operator.getByRole('textbox', { name: 'Cue name' }).press('Tab');
     await viewer.getByRole('heading', { name: 'Welcome' }).waitFor();
-    await operator.getByRole('combobox', { name: 'Audience' }).selectOption('stage');
+    const outputOne = operator.getByRole('group', { name: 'Output 1', exact: true });
+    await outputOne.getByRole('combobox', { name: 'Audience' }).selectOption('stage');
+    await operator.locator('#message-audience').selectOption('stage');
     await operator.getByRole('button', { name: 'Stand by' }).click();
     await viewer.getByText('Stand by', { exact: true }).waitFor();
-    await viewer.getByRole('combobox', { name: 'Audience' }).selectOption('presenter');
+    await outputOne.getByRole('combobox', { name: 'Audience' }).selectOption('presenter');
     await viewer.getByText('Stand by', { exact: true }).waitFor({ state: 'hidden' });
-    await viewer.getByRole('combobox', { name: 'Layout' }).selectOption('analog');
-    await viewer.locator('#analog-clock').waitFor();
+    await operator.getByRole('button', { name: 'Add output' }).click();
+    const outputTwo = operator.getByRole('group', { name: 'Output 2', exact: true });
+    await outputTwo.getByRole('combobox', { name: 'Layout' }).selectOption('analog');
+    const secondViewer = await browser.newPage();
+    await secondViewer.goto((await outputTwo.getByRole('link', { name: 'Viewer link' }).getAttribute('href')));
+    await secondViewer.locator('#analog-clock').waitFor();
     await viewer.setViewportSize({ width: 1280, height: 720 });
-    await viewer.getByRole('combobox', { name: 'Layout' }).selectOption('split-analog');
+    await outputOne.getByRole('combobox', { name: 'Layout' }).selectOption('split-analog');
+    await viewer.locator('body[data-layout="split-analog"]').waitFor();
     const countdownPane = await viewer.locator('.countdown-panel').boundingBox();
     const clockPane = await viewer.locator('.time-panel').boundingBox();
     assert.ok(countdownPane && clockPane && Math.abs(countdownPane.width - clockPane.width) <= 1);
     assert.ok(clockPane.x > countdownPane.x);
     assert.ok(await viewer.locator('#clock').isVisible());
     assert.ok(await viewer.locator('#analog-clock').isVisible());
+    assert.equal(await secondViewer.locator('body').getAttribute('data-layout'), 'analog');
+    assert.equal(await viewer.getByRole('button').count(), 0);
+    assert.equal(await viewer.getByRole('combobox').count(), 0);
+    const longCue = 'Production presentation and stage handover with a deliberately long confidence-display cue';
+    await operator.getByRole('textbox', { name: 'Cue name' }).fill(longCue);
+    await operator.getByRole('textbox', { name: 'Cue name' }).press('Tab');
+    const heading = viewer.getByRole('heading', { name: longCue, exact: true });
+    await heading.waitFor();
+    const overflow = await heading.evaluate(element => ({
+      wrap: getComputedStyle(element).whiteSpace,
+      clipped: element.scrollWidth > element.clientWidth,
+      overflow: getComputedStyle(element).textOverflow,
+    }));
+    assert.deepEqual(overflow, { wrap: 'nowrap', clipped: true, overflow: 'ellipsis' });
     await viewer.reload();
-    assert.equal(await viewer.getByRole('combobox', { name: 'Layout' }).inputValue(), 'split-analog');
+    await viewer.locator('body[data-layout="split-analog"]').waitFor();
+    await secondViewer.close();
     await operator.locator('#import-csv').setInputFiles({
       name: 'rundown.csv', mimeType: 'text/csv', buffer: Buffer.from('Description,DUR\nWelcome,3:00'),
     });

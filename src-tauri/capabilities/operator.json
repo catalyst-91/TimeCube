@@ -11,6 +11,7 @@
     "allow-publish-confidence",
     "allow-list-monitors",
     "allow-open-local-confidence",
+    "allow-close-local-confidence",
     "allow-enable-replication",
     "allow-disable-replication",
     "allow-publish-checkpoint",

@@ -60,7 +60,16 @@ async function runSmoke(invoke: NativeInvoke) {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
     const workspace = await invoke<string | null>('load_workspace');
-    if (workspace && JSON.parse(workspace).draft?.cues?.[0]?.name === 'New cue') return;
+    if (workspace && JSON.parse(workspace).draft?.cues?.[0]?.name === 'New cue') {
+      const monitors = await invoke<string[]>('list_monitors');
+      if (monitors.length) {
+        await invoke('open_local_confidence', { output: 1, monitor: 0, fullscreen: false });
+        await invoke('open_local_confidence', { output: 2, monitor: 0, fullscreen: false });
+        await invoke('close_local_confidence', { output: 1 });
+        await invoke('close_local_confidence', { output: 2 });
+      }
+      return;
+    }
     await new Promise(resolve => window.setTimeout(resolve, 100));
   }
   throw new Error('The rundown was not autosaved through native SQLite');

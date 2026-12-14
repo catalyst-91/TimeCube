@@ -29,11 +29,16 @@
 <button id="add-stage">Add stage</button>
 </div>
 <label>Planned show start <input id="show-start" type="datetime-local"></label><div class="rundown-scroll"><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Fixed start</th><th>Projected start</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><p id="cue-notes"></p><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><label id="monitor-control" hidden>Monitor <select id="confidence-monitor"></select></label>
-<button id="display">Open local display</button><div id="native-display-settings" hidden>
-  <label><input id="enable-lan" type="checkbox"> Allow viewing over LAN</label>
-  <button id="toggle-display-server">Start display feed</button>
-</div><p id="lan-status">Open the confidence display in another browser using the display URL printed by Time Cube.</p></section><section>
+<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><p id="cue-notes"></p><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section id="confidence-outputs">
+<h2>Confidence outputs</h2>
+<div id="output-list"></div>
+<button id="add-output" type="button">Add output</button>
+<div id="native-display-settings" hidden>
+  <label><input type="checkbox" id="enable-lan"> Allow network viewers</label>
+  <button id="toggle-display-server" type="button">Start display feed</button>
+</div>
+<p id="lan-status" role="status"></p>
+</section><section>
 <h2>Independent timers</h2>
 <form id="timer-form" class="timer-form">
   <label>Name <input id="timer-name" maxlength="80" placeholder="Timer"></label>

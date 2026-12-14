@@ -64,7 +64,11 @@ test('confidence feed accepts real loopback HTTP requests in CI', { skip: !proce
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Confidence Display/);
   const snapshot = { current: 'Sound check', next: '', remaining: 3000, running: false,
-    messages: { stage: 'Stand by' } };
+    messages: { stage: 'Stand by' },
+    outputs: {
+      1: { audience: 'stage', layout: 'split-analog', size: 100 },
+      2: { audience: 'presenter', layout: 'clock', size: 75 },
+    } };
   const update = await fetch(root + '/api/state', {
     method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: JSON.stringify(snapshot),
   });

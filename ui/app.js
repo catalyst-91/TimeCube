@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let cues=[], index=0, elapsed=0, started=null, display=null;
+let cues=[], actuals=[], index=0, elapsed=0, started=null, display=null;
 const time=()=>elapsed+(started===null?0:performance.now()-started);
 const format=ms=>{const n=Math.ceil(Math.abs(ms)/1000);return (ms<0?'−':'')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function validateCues(items) {
@@ -14,6 +14,7 @@ function validateCues(items) {
 function loadCues(items) {
   if (started !== null || elapsed > 0) throw new Error('Finish the active cue before loading');
   cues = validateCues(items);
+  actuals = [];
   index = 0;
   elapsed = 0;
   started = null;
@@ -23,7 +24,7 @@ function rundownChanged() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('timecube:rundown-change'));
 }
 if (typeof window !== 'undefined') {
-  window.timeCubeRundown = { read: () => validateCues(cues), validate: validateCues, load: loadCues };
+  window.timeCubeRundown = { read: () => validateCues(cues), validate: validateCues, load: loadCues, actuals: () => actuals.slice() };
 }
 function render(){
  $('rows').replaceChildren();
@@ -54,7 +55,7 @@ function tick(){
 $('add').onclick=()=>{if(cues.length===10000)return;cues.push({name:'New cue',minutes:5});render();rundownChanged()};
 $('start').onclick=()=>{if(cues[index]&&started===null){started=performance.now();render()}};
 $('hold').onclick=()=>{if(started!==null){elapsed=time();started=null;render()}};
-$('next').onclick=()=>{if(cues[index]&&(started!==null||elapsed>0)){index++;elapsed=0;started=null;render()}};
+$('next').onclick=()=>{if(cues[index]&&(started!==null||elapsed>0)){const cue=cues[index];actuals.push({name:cue.name,planned:cue.minutes*60000,actual:time()});index++;elapsed=0;started=null;render()}};
 $('save').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,cues},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='timecube-show.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 $('open').onchange=async()=>{try{if(started!==null||elapsed>0)throw Error('Finish the active cue before loading');const data=JSON.parse(await $('open').files[0].text());if(data.version!==1)throw Error('Invalid rundown');loadCues(data.cues);rundownChanged();$('status').textContent='Rundown loaded · Ready'}catch(e){$('status').textContent=e.message}finally{$('open').value=''}};
 $('display').onclick=()=>{display=window.open('','timecube-confidence','width=800,height=500');if(!display){$('status').textContent='Display popup blocked';return}display.document.open();display.document.write('<!doctype html><title>Confidence display</title><body style="background:#101318;color:#e8edf5;text-align:center;font: bold 6vw system-ui"><div id="clock" style="font-size:20vw"></div><div id="cue"></div></body>');display.document.close();tick()};

@@ -30,3 +30,11 @@ Use the Node preview above for LAN publishing.
 Changes to the rundown autosave as a draft. Save stores a named show, and
 Save as new makes a separate copy. Reloading a draft or opening a show starts
 at the first cue in the Ready state.
+
+### Spreadsheet import and timing report
+
+Export a spreadsheet as CSV with `cue` and `duration_minutes` headers. Use
+Import CSV to preview the extracted cues before replacing the rundown.
+Export actuals downloads the planned, actual, and variance seconds for cues
+finished in the current run. Export these records before replacing the rundown
+or closing the operator.

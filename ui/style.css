@@ -7,3 +7,6 @@
 .show-library { margin: 0 1rem; border: 1px solid #303b4c; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
 .show-library input, .show-library select { color: #e8edf5; background: #171d27; border: 1px solid #455369; padding: .4rem; border-radius: .25rem; }
 .show-library [role="status"] { color: #b7c4d5; }
+
+#import-preview { margin: 1rem; padding: 1rem; border: 1px solid #455369; border-radius: .35rem; }
+#import-rows { max-height: 14rem; overflow: auto; }

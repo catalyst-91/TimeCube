@@ -4,7 +4,14 @@
   const byId = id => document.getElementById(id);
   const file = byId('import-csv');
   const status = byId('status');
+  const native = window.__TAURI__?.core;
   const preview = byId('import-preview');
+  const exportXlsx = byId('export-xlsx');
+  if (native) {
+    file.accept += ',.xlsx,.pdf';
+    byId('import-label').textContent = 'Import CSV, XLSX or PDF';
+    exportXlsx.hidden = false;
+  }
   const rows = byId('import-rows');
   let candidate;
   let generation = 0;
@@ -16,8 +23,19 @@
     file.value = '';
     if (!selected) return;
     try {
-      if (selected.size > 4 * 1024 * 1024) throw new Error('CSV exceeds the 4 MiB import limit');
-      const parsed = window.timeCubeCsv.parseRundown(await selected.text());
+      const kind = selected.name.toLowerCase().split('.').pop();
+      let parsed;
+      let description = '';
+      if (native && ['xlsx', 'pdf'].includes(kind)) {
+        if (selected.size > 8 * 1024 * 1024) throw new Error('File exceeds the 8 MiB import limit');
+        const bytes = Array.from(new Uint8Array(await selected.arrayBuffer()));
+        const result = await native.invoke('import_document', { kind, bytes });
+        parsed = result.cues;
+        description = result.description;
+      } else {
+        if (selected.size > 4 * 1024 * 1024) throw new Error('CSV exceeds the 4 MiB import limit');
+        parsed = window.timeCubeCsv.parseRundown(await selected.text());
+      }
       if (request !== generation) return;
       candidate = parsed;
       rows.replaceChildren(...candidate.slice(0, 20).map(cue => {
@@ -25,11 +43,12 @@
         li.textContent = `${cue.name} · ${cue.minutes} min`;
         return li;
       }));
-      byId('import-count').textContent = candidate.length > 20 ?
-        `Showing 20 of ${candidate.length} cues` : `${candidate.length} cues`;
+      const count = candidate.length > 20 ? `Showing 20 of ${candidate.length} cues` :
+        `${candidate.length} cues`;
+      byId('import-count').textContent = description ? `${count} · ${description}` : count;
       preview.hidden = false;
     } catch (error) {
-      if (request === generation) status.textContent = error.message;
+      if (request === generation) status.textContent = error.message ?? String(error);
     }
   });
   byId('apply-import').addEventListener('click', () => {
@@ -41,25 +60,49 @@
       candidate = undefined;
       preview.hidden = true;
     } catch (error) {
-      status.textContent = error.message;
+      status.textContent = error.message ?? String(error);
     }
   });
   byId('cancel-import').addEventListener('click', () => {
     candidate = undefined;
     preview.hidden = true;
   });
-  byId('actuals-export').addEventListener('click', () => {
-    const actuals = window.timeCubeRundown.actuals();
-    if (!actuals.length) {
-      status.textContent = 'Finish a cue to record actual timing before exporting.';
-      return;
-    }
-    const csv = window.timeCubeCsv.exportActuals(actuals);
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'timecube-actuals.csv';
+    link.download = name;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function records() {
+    const actuals = window.timeCubeRundown.actuals();
+    if (!actuals.length) status.textContent = 'Finish a cue to record actual timing before exporting.';
+    return actuals;
+  }
+
+  byId('actuals-export').addEventListener('click', () => {
+    const actuals = records();
+    if (!actuals.length) return;
+    const csv = window.timeCubeCsv.exportActuals(actuals);
+    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'timecube-actuals.csv');
+  });
+
+  exportXlsx.addEventListener('click', async () => {
+    const actuals = records();
+    if (!actuals.length) return;
+    exportXlsx.disabled = true;
+    try {
+      const bytes = await native.invoke('export_xlsx', { actuals });
+      const workbook = new Blob([new Uint8Array(bytes)], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      download(workbook, 'timecube-actuals.xlsx');
+    } catch (error) {
+      status.textContent = `Could not export the workbook. ${error}`;
+    } finally {
+      exportXlsx.disabled = false;
+    }
   });
 })();

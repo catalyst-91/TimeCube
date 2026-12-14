@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod confidence;
+mod documents;
 mod osc;
 
 use std::path::PathBuf;
@@ -65,6 +66,8 @@ fn main() {
             osc::start_osc,
             osc::stop_osc,
             osc::poll_osc,
+            documents::import_document,
+            documents::export_xlsx,
         ])
         .run(tauri::generate_context!())
         .expect("Time Cube could not start");

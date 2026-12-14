@@ -68,3 +68,9 @@ Send immediate OSC messages with no argument, integer `1`, or boolean
 `true`. Feedback is an immediate OSC bundle of
 `/timecube/status/remaining_ms` (signed integer),
 `/timecube/status/running` (0 or 1), and `/timecube/status/cue` (string).
+
+The desktop app also accepts XLSX from the first worksheet with the same
+headers. Text PDFs can be imported when cues have an explicit duration
+on a line such as `Welcome | 5 min`. The preview reports the number of
+skipped lines. Use Export actuals XLSX to create a workbook with one row
+per completed cue.

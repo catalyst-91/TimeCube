@@ -10,3 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ui/app.js
+      - run: node --test ui/smoke.test.cjs

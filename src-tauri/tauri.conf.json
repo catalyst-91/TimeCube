@@ -4,8 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.boothproductions.timecube",
   "build": {
-    "frontendDist": "../dist",
-    "beforeBuildCommand": "npm --prefix desktop-ui run build"
+    "frontendDist": "../dist"
   },
   "app": {
     "withGlobalTauri": true,

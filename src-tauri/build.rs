@@ -22,6 +22,8 @@ fn main() {
         "connect_hardware_clock",
         "sync_hardware_clock",
         "disconnect_hardware_clock",
+        "smoke_enabled",
+        "finish_smoke",
     ];
     tauri_build::try_build(
         tauri_build::Attributes::new()

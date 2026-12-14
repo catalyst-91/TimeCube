@@ -34,9 +34,10 @@ jobs:
           npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0"
           node tools/prepare-ocr.cjs .build-ocr/node_modules
       - name: Compile desktop shell
+        working-directory: desktop-ui
         run: |
-          npm --prefix desktop-ui install --no-audit --no-fund
-          npm --prefix desktop-ui run build
+          npm install --no-audit --no-fund
+          npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - name: Build Windows installer and portable executable
         if: runner.os == 'Windows'
@@ -46,6 +47,32 @@ jobs:
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           npx --yes @tauri-apps/cli@2 build --ci --no-sign --target universal-apple-darwin --bundles app,dmg
+      - name: Launch and check Windows desktop build
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $desktopProcess = Start-Process -FilePath (Resolve-Path src-tauri/target/release/time-cube.exe) -ArgumentList '--smoke-test' -PassThru
+          if (!$desktopProcess.WaitForExit(45000)) {
+            $desktopProcess.Kill()
+            throw "The Time Cube WebView smoke test timed out."
+          }
+          if ($desktopProcess.ExitCode -ne 0) { exit $desktopProcess.ExitCode }
+      - name: Launch and check macOS desktop bundle
+        if: runner.os == 'macOS'
+        run: |
+          app="src-tauri/target/universal-apple-darwin/release/bundle/macos/Time Cube.app"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")"
+          "$app/Contents/MacOS/$executable" --smoke-test &
+          desktop_pid=$!
+          for _ in $(seq 1 45); do
+            if ! kill -0 "$desktop_pid" 2>/dev/null; then
+              wait "$desktop_pid"
+              exit $?
+            fi
+            sleep 1
+          done
+          kill "$desktop_pid"
+          exit 1
       - name: Archive macOS app bundle
         if: runner.os == 'macOS'
         run: ditto -c -k --keepParent "src-tauri/target/universal-apple-darwin/release/bundle/macos/Time Cube.app" TimeCube-macOS-app.zip
@@ -89,7 +116,8 @@ jobs:
           npm install --no-audit --no-fund --prefix .build-ocr tesseract.js@6.0.1 tesseract.js-core@6.0.0 "@tesseract.js-data/eng@1.0.0"
           node tools/prepare-ocr.cjs .build-ocr/node_modules
       - name: Compile desktop shell
+        working-directory: desktop-ui
         run: |
-          npm --prefix desktop-ui install --no-audit --no-fund
-          npm --prefix desktop-ui run build
+          npm install --no-audit --no-fund
+          npm run build
       - run: node tools/browser-smoke.cjs

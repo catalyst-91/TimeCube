@@ -23,6 +23,8 @@
     "allow-export-xlsx",
     "allow-connect-hardware-clock",
     "allow-sync-hardware-clock",
-    "allow-disconnect-hardware-clock"
+    "allow-disconnect-hardware-clock",
+    "allow-smoke-enabled",
+    "allow-finish-smoke"
   ]
 }

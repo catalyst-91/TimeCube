@@ -5,6 +5,7 @@ mod documents;
 mod hardware_clock;
 mod monitor;
 mod osc;
+mod smoke;
 
 use std::path::PathBuf;
 use tauri::{Manager, State};
@@ -46,11 +47,15 @@ fn portable_directory() -> std::io::Result<PathBuf> {
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
-            let directory = if std::env::args_os().any(|arg| arg == "--portable") {
+            let smoke = smoke::SmokeTest::new(std::env::args_os().any(|arg| arg == "--smoke-test"))?;
+            let directory = if let Some(path) = smoke.directory_path() {
+                path
+            } else if std::env::args_os().any(|arg| arg == "--portable") {
                 portable_directory()?
             } else {
                 app.path().app_data_dir()?
             };
+            app.manage(smoke);
             std::fs::create_dir_all(&directory)?;
             let path = directory.join("timecube.sqlite3");
             Library::open(&path)?;
@@ -83,6 +88,8 @@ fn main() {
             hardware_clock::connect_hardware_clock,
             hardware_clock::sync_hardware_clock,
             hardware_clock::disconnect_hardware_clock,
+            smoke::smoke_enabled,
+            smoke::finish_smoke,
         ])
         .run(tauri::generate_context!())
         .expect("Time Cube could not start");

@@ -177,3 +177,17 @@ The universal macOS build targets both Apple silicon and Intel.
 Desktop CI launches each compiled app with an isolated temporary database,
 creates a cue through the WebView, and confirms the database autosave before
 uploading preview packages.
+
+### Production run sheets and the confidence layout
+
+Desktop PDF import can read horizontal run-sheet tables with a description,
+start/end times and a duration. It also carries the column layout onto
+continuation pages. XLSX import recognizes titles above the headers and
+start/end columns labelled TIME. The preview flags mismatches between
+listed durations and elapsed clock time. It uses the listed durations
+when both values are available. Rows with only a start time are imported
+as zero-duration cues for review.
+
+On a confidence display, choose **50/50 countdown and analogue clock**
+under Layout. The two panels sit side by side on landscape displays and
+stack on portrait displays.

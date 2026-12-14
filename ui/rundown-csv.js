@@ -43,19 +43,39 @@
     return rows.filter(cells => cells.some(cell => cell.trim()));
   }
 
+  function durationMinutes(value, unit) {
+    if (/^\d+(?:\.\d+)?$/.test(value)) return Number(value) / (unit === 'seconds' ? 60 : 1);
+    const explicit = /^(\d+(?:\.\d+)?)\s*(min(?:utes?)?|s(?:ec(?:onds?)?)?)$/i.exec(value);
+    if (explicit) return Number(explicit[1]) / (/^s/i.test(explicit[2]) ? 60 : 1);
+    const clock = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/.exec(value);
+    if (!clock) return NaN;
+    const [, first, second, third] = clock;
+    return third === undefined ? Number(first) + Number(second) / 60 :
+      Number(first) * 60 + Number(second) + Number(third) / 60;
+  }
+
   function parseRundown(text) {
-    const [header, ...rows] = parseRows(text);
-    const fields = header?.map(label => label.trim().toLowerCase()) ?? [];
-    const name = fields.indexOf('cue');
-    const duration = fields.indexOf('duration_minutes');
-    if (name < 0 || duration < 0) throw new Error('CSV needs cue and duration_minutes columns');
-    if (!rows.length || rows.length > 10000) throw new Error('CSV needs 1 to 10,000 cues');
-    return rows.map((row, index) => {
+    const rows = parseRows(text);
+    const normalize = field => field.trim().toLowerCase().replace(/[\W_]+/g, ' ').trim();
+    const nameFields = ['cue', 'cue name', 'description', 'item', 'segment', 'activity'];
+    const minutesFields = ['duration minutes', 'duration min', 'duration', 'dur', 'minutes'];
+    const secondFields = ['duration seconds', 'duration sec', 'seconds'];
+    const headerIndex = rows.findIndex(row => {
+      const fields = row.map(normalize);
+      return fields.some(field => nameFields.includes(field)) &&
+        fields.some(field => minutesFields.includes(field) || secondFields.includes(field));
+    });
+    if (headerIndex < 0) throw new Error('CSV needs a Cue or Description column and a Duration column');
+    const fields = rows[headerIndex].map(normalize);
+    const name = nameFields.map(field => fields.indexOf(field)).find(index => index >= 0);
+    const duration = fields.findIndex(field => minutesFields.includes(field) || secondFields.includes(field));
+    const unit = secondFields.includes(fields[duration]) ? 'seconds' : 'minutes';
+    const data = rows.slice(headerIndex + 1);
+    if (!data.length || data.length > 10000) throw new Error('CSV needs 1 to 10,000 cues');
+    return data.map((row, index) => {
       const label = row[name]?.trim();
-      const cell = row[duration]?.trim();
-      const minutes = Number(cell);
-      if (row.length !== fields.length || !label || !cell ||
-          !/^\d+(?:\.\d+)?$/.test(cell) || !Number.isFinite(minutes) || minutes > 1440) {
+      const minutes = durationMinutes(row[duration]?.trim() ?? '', unit);
+      if (!label || !Number.isFinite(minutes) || minutes > 1440) {
         throw new Error(`Invalid cue or duration in data row ${index + 1}`);
       }
       return { name: label, minutes };

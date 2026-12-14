@@ -71,3 +71,23 @@
 .operator-preferences { margin-bottom: 1rem; }
 .operator-preferences label { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem; }
 .operator-preferences input { width: 2.25rem; padding: .15rem; }
+
+.confidence-panels, .countdown-panel, .time-panel { display: grid; justify-items: center; align-content: center; gap: 1rem; min-width: 0; }
+.confidence[data-layout="split-analog"] .confidence-panels {
+  width: 100%; min-height: 60vh; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+}
+.confidence[data-layout="split-analog"] .confidence-panels > div { padding: clamp(.5rem, 2vw, 2rem); }
+.confidence[data-layout="split-analog"] .time-panel { border-inline-start: 1px solid #333b49; }
+.confidence[data-layout="split-analog"] #clock { font-size: clamp(2rem, calc(10vw * var(--countdown-scale, 1)), 34vh); }
+.confidence[data-layout="split-analog"] #analog-clock { width: min(50vh, 100%); height: auto; }
+.confidence[data-layout="split-analog"] h1 { font-size: clamp(1rem, 3.5vw, 3.5rem); }
+@media (orientation: portrait) {
+  .confidence[data-layout="split-analog"] .confidence-panels {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 68vh;
+  }
+  .confidence[data-layout="split-analog"] .time-panel { border-inline-start: 0; border-block-start: 1px solid #333b49; }
+  .confidence[data-layout="split-analog"] #analog-clock { width: min(29vh, 100%); }
+  .confidence[data-layout="split-analog"] #clock { font-size: clamp(2rem, calc(20vw * var(--countdown-scale, 1)), 24vh); }
+}
+
+#import-status { margin: .75rem 1rem; color: #e8edf5; }

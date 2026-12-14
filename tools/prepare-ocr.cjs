@@ -37,3 +37,11 @@ for (const [pkg, name] of [
   const license = fs.readdirSync(directory).find(file => /^licen[cs]e(?:\.|$)/i.test(file));
   if (license) fs.copyFileSync(path.join(directory, license), path.join(target, `${name}-LICENSE.txt`));
 }
+
+const pdfSource = path.join(modules, 'pdfjs-dist');
+const pdfTarget = path.join(root, 'ui', 'vendor', 'pdf');
+fs.mkdirSync(pdfTarget, { recursive: true });
+for (const file of ['pdf.mjs', 'pdf.worker.mjs']) {
+  fs.copyFileSync(path.join(pdfSource, 'legacy', 'build', file), path.join(pdfTarget, file));
+}
+fs.copyFileSync(path.join(pdfSource, 'LICENSE'), path.join(pdfTarget, 'LICENSE'));

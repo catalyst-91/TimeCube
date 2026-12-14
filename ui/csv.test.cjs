@@ -17,3 +17,10 @@ test('actuals export includes signed variance and neutralizes formula cells', ()
   assert.equal(exportActuals([{ name: '=12+8', planned: 3000, actual: 2100 }]),
     'cue,planned_seconds,actual_seconds,variance_seconds\r\n"\'=12+8",3.000,2.100,-0.900\r\n');
 });
+
+test('imports common run-sheet headings and clock durations beneath a title row', () => {
+  assert.deepEqual(parseRundown('Production meeting\nTime,Description,DUR\n12:00,Opening video,3:30\n12:04,Panel,15 min'), [
+    { name: 'Opening video', minutes: 3.5 },
+    { name: 'Panel', minutes: 15 },
+  ]);
+});

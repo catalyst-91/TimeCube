@@ -32,7 +32,7 @@ const clockSize = byId('clock-size');
 const clockFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium', dateStyle: 'medium' });
 const params = new URLSearchParams(location.hash.slice(1));
 if (['presenter', 'green-room', 'stage'].includes(params.get('audience'))) audience.value = params.get('audience');
-if (['countdown', 'split', 'clock', 'analog'].includes(params.get('layout'))) layout.value = params.get('layout');
+if (['countdown', 'split', 'clock', 'analog', 'split-analog'].includes(params.get('layout'))) layout.value = params.get('layout');
 
 const size = Number(params.get('size'));
 if (size >= 60 && size <= 120) clockSize.value = String(size);
@@ -66,8 +66,9 @@ function drawAnalog(now) {
 function updateLayout() {
   document.body.dataset.layout = layout.value;
   document.body.style.setProperty('--countdown-scale', String(Number(clockSize.value) / 100));
-  wallClock.hidden = layout.value === 'countdown';
-  analogClock.hidden = layout.value !== 'analog';
+  byId('time-panel').hidden = layout.value === 'countdown';
+  wallClock.hidden = layout.value === 'countdown' || layout.value === 'split-analog';
+  analogClock.hidden = !['analog', 'split-analog'].includes(layout.value);
   byId('clock').hidden = layout.value === 'clock' || layout.value === 'analog';
   const now = new Date();
   if (!wallClock.hidden) wallClock.textContent = clockFormat.format(now);

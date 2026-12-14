@@ -20,6 +20,7 @@ const files = new Map([
   ['/replication.js', ['replication.js', 'text/javascript', true]],
   ['/hardware-clock.js', ['hardware-clock.js', 'text/javascript', true]],
   ['/appearance.js', ['appearance.js', 'text/javascript', true]],
+  ['/run-sheet-pdf.js', ['run-sheet-pdf.js', 'text/javascript', true]],
   ['/app.js', ['app.js', 'text/javascript', true]],
   ['/operator-lan.js', ['operator-lan.js', 'text/javascript', true]],
   ['/style.css', ['style.css', 'text/css']],

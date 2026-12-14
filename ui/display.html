@@ -9,11 +9,17 @@
 <body class="confidence">
   <main>
     <p id="connection" role="status">Connecting…</p>
-    <div id="clock" role="timer">—</div>
-    <canvas id="analog-clock" width="400" height="400" aria-label="Analog time-of-day clock" hidden></canvas>
-    <time id="wall-clock" hidden></time>
-    <h1 id="cue">Waiting for the operator</h1>
-    <p id="next"></p>
+    <div class="confidence-panels">
+      <div class="countdown-panel">
+        <div id="clock" role="timer">—</div>
+        <h1 id="cue">Waiting for the operator</h1>
+        <p id="next"></p>
+      </div>
+      <div id="time-panel" class="time-panel" hidden>
+        <canvas id="analog-clock" width="400" height="400" aria-label="Analog time-of-day clock" hidden></canvas>
+        <time id="wall-clock" hidden></time>
+      </div>
+    </div>
     <p id="messages" role="status" hidden></p>
     <div class="display-options">
       <label>Audience
@@ -28,7 +34,8 @@
           <option value="countdown">Countdown</option>
           <option value="split">Countdown and clock</option>
           <option value="clock">Digital clock</option>
-          <option value="analog">Analog clock</option>
+          <option value="analog">Analogue clock</option>
+          <option value="split-analog">50/50 countdown and analogue clock</option>
         </select>
       </label>
       <label>Countdown size <input id="clock-size" type="range" min="60" max="120" step="5" value="100"></label>

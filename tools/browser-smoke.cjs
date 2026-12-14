@@ -66,6 +66,22 @@ async function verify() {
     await viewer.getByText('Stand by', { exact: true }).waitFor({ state: 'hidden' });
     await viewer.getByRole('combobox', { name: 'Layout' }).selectOption('analog');
     await viewer.locator('#analog-clock').waitFor();
+    await viewer.setViewportSize({ width: 1280, height: 720 });
+    await viewer.getByRole('combobox', { name: 'Layout' }).selectOption('split-analog');
+    const countdownPane = await viewer.locator('.countdown-panel').boundingBox();
+    const clockPane = await viewer.locator('.time-panel').boundingBox();
+    assert.ok(countdownPane && clockPane && Math.abs(countdownPane.width - clockPane.width) <= 1);
+    assert.ok(clockPane.x > countdownPane.x);
+    assert.ok(await viewer.locator('#clock').isVisible());
+    assert.ok(await viewer.locator('#analog-clock').isVisible());
+    await viewer.reload();
+    assert.equal(await viewer.getByRole('combobox', { name: 'Layout' }).inputValue(), 'split-analog');
+    await operator.locator('#import-csv').setInputFiles({
+      name: 'rundown.csv', mimeType: 'text/csv', buffer: Buffer.from('Description,DUR\nWelcome,3:00'),
+    });
+    await operator.getByRole('textbox', { name: 'Imported cue 1' }).waitFor();
+    await operator.getByRole('button', { name: 'Replace rundown' }).click();
+    await operator.getByText('1 cues imported · Ready').waitFor();
     await operator.getByRole('button', { name: 'Start / Resume' }).click();
     await viewer.waitForFunction(async () => (await (await fetch('/api/state')).json()).running);
     await operator.getByRole('button', { name: 'Hold', exact: true }).click();

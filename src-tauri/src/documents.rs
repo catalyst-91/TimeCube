@@ -28,38 +28,94 @@ fn cue(name: &str, minutes: f64) -> Result<ImportedCue, String> {
     Ok(ImportedCue { name: name.into(), minutes })
 }
 
+fn cell_text(cell: &Data) -> Option<&str> {
+    match cell {
+        Data::String(text) if !text.trim().is_empty() => Some(text.trim()),
+        _ => None,
+    }
+}
+
+fn number(cell: &Data) -> Option<f64> {
+    match cell {
+        Data::Float(value) => Some(*value),
+        Data::Int(value) => Some(*value as f64),
+        Data::String(value) => value.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+fn spreadsheet_time(cell: &Data) -> Option<f64> {
+    let serial = match cell {
+        Data::DateTime(value) => Some(value.as_f64()),
+        _ => number(cell),
+    };
+    if let Some(value) = serial.filter(|value| (0.0..1.0).contains(value)) {
+        return Some((value * 86400.0).round() / 60.0);
+    }
+    let (hour, minute) = cell_text(cell)?.split_once(':')?;
+    let hour = hour.parse::<u32>().ok()?;
+    let minute = minute.parse::<u32>().ok()?;
+    (hour < 24 && minute < 60).then_some((hour * 60 + minute) as f64)
+}
+
+fn spreadsheet_duration(cell: &Data) -> Option<f64> {
+    match cell {
+        Data::DateTime(value) => Some((value.as_f64() * 86400.0).round() / 60.0),
+        Data::String(text) => {
+            let text = text.trim().to_ascii_lowercase();
+            for suffix in ["minutes", "mins", "min"] {
+                if let Some(value) = text.strip_suffix(suffix) {
+                    return value.trim().parse().ok();
+                }
+            }
+            spreadsheet_time(cell).filter(|_| text.contains(':')).or_else(|| number(cell))
+        }
+        _ => number(cell),
+    }
+}
+
 fn read_spreadsheet(bytes: Vec<u8>) -> Result<ImportPreview, String> {
     let mut workbook = Xlsx::new(Cursor::new(bytes)).map_err(|error| error.to_string())?;
     let sheet_name = workbook.sheet_names().first().cloned().ok_or("Workbook has no sheets")?;
     let sheet = workbook.worksheet_range(&sheet_name).map_err(|error| error.to_string())?;
-    let mut rows = sheet.rows().filter(|row| row.iter().any(|cell| {
-        !matches!(cell, Data::Empty) && !matches!(cell, Data::String(text) if text.trim().is_empty())
-    }));
-    let header = rows.next().ok_or("First sheet is empty")?;
-    let column = |label: &str| header.iter().position(|cell| {
-        matches!(cell, Data::String(text) if text.trim().eq_ignore_ascii_case(label))
-    }).ok_or_else(|| format!("First sheet needs a {label} column"));
-    let name = column("cue")?;
-    let duration = column("duration_minutes")?;
+    let find = |row: &[Data], labels: &[&str]| row.iter().position(|cell| {
+        cell_text(cell).is_some_and(|text| labels.iter().any(|label| text.eq_ignore_ascii_case(label)))
+    });
+    let mut rows = sheet.rows();
+    let (name, duration, start, end, section) = rows.find_map(|row| {
+        let name = find(row, &["cue", "cue name", "description", "activity", "segment"])?;
+        let duration = find(row, &["duration_minutes", "duration minutes", "duration (min)", "duration", "dur"]);
+        let mut times = row.iter().enumerate().filter(|(_, cell)|
+            cell_text(cell).is_some_and(|text| text.eq_ignore_ascii_case("time"))).map(|(index, _)| index);
+        let start = find(row, &["start", "start time"]).or_else(|| times.next());
+        let end = find(row, &["end", "end time", "finish"]).or_else(|| times.next());
+        (duration.is_some() || (start.is_some() && end.is_some()))
+            .then_some((name, duration, start, end, find(row, &["section"])))
+    }).ok_or("First worksheet needs a Cue or Description column and durations or start/end times")?;
+
     let mut cues = Vec::new();
-    for (index, row) in rows.enumerate() {
-        if index >= 10000 { return Err("Import is limited to 10,000 cues".into()); }
-        let result = match (row.get(name), row.get(duration)) {
-            (Some(Data::String(title)), Some(cell)) => {
-                let minutes = match cell {
-                    Data::Float(value) => Some(*value),
-                    Data::Int(value) => Some(*value as f64),
-                    Data::String(value) => value.trim().parse().ok(),
-                    _ => None,
-                };
-                minutes.and_then(|value| cue(title, value).ok())
-            }
-            _ => None,
-        };
-        cues.push(result.ok_or_else(|| format!("Invalid cue or duration in data row {}", index + 1))?);
+    let mut conflicts = 0;
+    for row in rows {
+        let at = |column: Option<usize>| column.and_then(|index| row.get(index));
+        let from = at(start).and_then(spreadsheet_time);
+        let to = at(end).and_then(spreadsheet_time);
+        let explicit = at(duration).and_then(spreadsheet_duration);
+        let label = row.get(name).and_then(cell_text);
+        if from.is_none() && (explicit.is_none() || label.is_none()) { continue; }
+        let calculated = from.zip(to).map(|(start, end)| (end - start).rem_euclid(1440.0));
+        if explicit.zip(calculated).is_some_and(|(left, right)| (left - right).abs() > 0.001) {
+            conflicts += 1;
+        }
+        let label = label.or_else(|| at(section).and_then(cell_text)).unwrap_or("Timed cue");
+        let title: String = label.lines().find(|line| !line.trim().is_empty()).unwrap_or(label)
+            .trim().chars().take(300).collect();
+        cues.push(cue(&title, explicit.or(calculated).unwrap_or(0.0))?);
+        if cues.len() > 10000 { return Err("Import is limited to 10,000 cues".into()); }
     }
-    if cues.is_empty() { return Err("First sheet contains no cues".into()); }
-    Ok(ImportPreview { cues, description: format!("First worksheet · {sheet_name}"), scans: Vec::new(), source_text: String::new() })
+    if cues.is_empty() { return Err("First worksheet contains no timed cues".into()); }
+    let description = if conflicts == 0 { format!("First worksheet · {sheet_name}") }
+        else { format!("First worksheet · {sheet_name} · {conflicts} duration conflicts · DUR column used") };
+    Ok(ImportPreview { cues, description, scans: Vec::new(), source_text: String::new() })
 }
 
 fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
@@ -176,6 +232,28 @@ mod tests {
     fn recognizes_explicit_pdf_duration_without_guessing() {
         assert_eq!(pdf_line("Doors | 2.5 min"), Some(ImportedCue { name: "Doors".into(), minutes: 2.5 }));
         assert_eq!(pdf_line("Doors | 19:00"), None);
+    }
+
+    #[test]
+    fn imports_duplicate_time_headers_below_a_title_and_reviewable_conflicts() {
+        let mut workbook = Workbook::new();
+        let sheet = workbook.add_worksheet();
+        sheet.write_string(0, 0, "Production rundown").unwrap();
+        for (index, heading) in ["TIME", "", "TIME", "DUR", "SECTION", "DESCRIPTION"].iter().enumerate() {
+            sheet.write_string(4, index as u16, *heading).unwrap();
+        }
+        sheet.write_number(5, 0, 0.5).unwrap();
+        sheet.write_number(5, 2, 0.5 + 10.0 / 1440.0).unwrap();
+        sheet.write_number(5, 3, 15).unwrap();
+        sheet.write_string(5, 5, "OPENING VIDEO\nPlayback note").unwrap();
+        sheet.write_number(6, 0, 0.6).unwrap();
+        sheet.write_string(6, 5, "Close").unwrap();
+        let result = read_spreadsheet(workbook.save_to_buffer().unwrap()).unwrap();
+        assert_eq!(result.cues, vec![
+            ImportedCue { name: "OPENING VIDEO".into(), minutes: 15.0 },
+            ImportedCue { name: "Close".into(), minutes: 0.0 },
+        ]);
+        assert!(result.description.contains("1 duration conflicts"));
     }
 
     #[test]

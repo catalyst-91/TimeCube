@@ -4,6 +4,11 @@
   const byId = id => document.getElementById(id);
   const file = byId('import-csv');
   const status = byId('status');
+  const importStatus = byId('import-status');
+  function reportImport(message) {
+    importStatus.hidden = !message;
+    importStatus.textContent = message;
+  }
   const native = window.__TAURI__?.core;
   const preview = byId('import-preview');
   const exportXlsx = byId('export-xlsx');
@@ -56,6 +61,7 @@
     try {
       const kind = selected.name.toLowerCase().split('.').pop();
       let parsed;
+      reportImport(`Reading ${selected.name}…`);
       let description = '';
       if (native && ['jpg', 'jpeg', 'png'].includes(kind)) {
         if (selected.size > 8 * 1024 * 1024) throw new Error('Photo exceeds the 8 MiB import limit');
@@ -66,8 +72,18 @@
         if (request === generation) status.textContent = 'Review the recognized cues';
       } else if (native && ['xlsx', 'pdf'].includes(kind)) {
         if (selected.size > 8 * 1024 * 1024) throw new Error('File exceeds the 8 MiB import limit');
-        const bytes = Array.from(new Uint8Array(await selected.arrayBuffer()));
-        const result = await native.invoke('import_document', { kind, bytes });
+        const data = new Uint8Array(await selected.arrayBuffer());
+        let table;
+        if (kind === 'pdf') {
+          try {
+            table = await window.timeCubeRunSheet.readPdf(data.slice());
+          } catch (error) {
+            console.warn('PDF table extraction unavailable', error);
+          }
+        }
+        if (request !== generation) return;
+        const result = table?.cues.length ? table :
+          await native.invoke('import_document', { kind, bytes: Array.from(data) });
         parsed = result.cues;
         description = result.description;
         if (result.source_text) {
@@ -98,9 +114,11 @@
       sourceDescription = description;
       page = 0;
       showPage();
+      reportImport('');
       preview.hidden = false;
+      preview.scrollIntoView({ block: 'nearest' });
     } catch (error) {
-      if (request === generation) status.textContent = error.message ?? String(error);
+      if (request === generation) reportImport(error.message ?? String(error));
     }
   });
   byId('apply-import').addEventListener('click', () => {
@@ -112,16 +130,17 @@
       }
       window.timeCubeRundown.load(candidate);
       window.dispatchEvent(new Event('timecube:rundown-change'));
-      status.textContent = `${candidate.length} cues imported · Ready`;
+      reportImport(`${candidate.length} cues imported · Ready`);
       candidate = undefined;
       preview.hidden = true;
     } catch (error) {
-      status.textContent = error.message ?? String(error);
+      reportImport(error.message ?? String(error));
     }
   });
   byId('cancel-import').addEventListener('click', () => {
     candidate = undefined;
     preview.hidden = true;
+    reportImport('');
   });
   function download(blob, name) {
     const url = URL.createObjectURL(blob);

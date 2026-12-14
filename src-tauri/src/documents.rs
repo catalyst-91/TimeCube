@@ -15,6 +15,8 @@ pub struct ImportPreview {
     description: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     scans: Vec<Vec<u8>>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    source_text: String,
 }
 
 fn cue(name: &str, minutes: f64) -> Result<ImportedCue, String> {
@@ -57,7 +59,7 @@ fn read_spreadsheet(bytes: Vec<u8>) -> Result<ImportPreview, String> {
         cues.push(result.ok_or_else(|| format!("Invalid cue or duration in data row {}", index + 1))?);
     }
     if cues.is_empty() { return Err("First sheet contains no cues".into()); }
-    Ok(ImportPreview { cues, description: format!("First worksheet · {sheet_name}"), scans: Vec::new() })
+    Ok(ImportPreview { cues, description: format!("First worksheet · {sheet_name}"), scans: Vec::new(), source_text: String::new() })
 }
 
 fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
@@ -79,7 +81,7 @@ fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
     }
     if !cues.is_empty() {
         return Ok(ImportPreview {
-            cues, scans: Vec::new(),
+            cues, scans: Vec::new(), source_text: text.chars().take(250_000).collect(),
             description: format!("PDF text extraction · {skipped} nonmatching lines skipped"),
         });
     }
@@ -100,12 +102,12 @@ fn read_pdf(bytes: Vec<u8>) -> Result<ImportPreview, String> {
             scans.push(image.content.to_vec());
         }
     }
-    if scans.is_empty() {
-        return Err("No cues found. Use a text PDF with “Cue name | 5 min” lines or a PDF containing JPEG scans.".into());
+    if scans.is_empty() && text.trim().is_empty() {
+        return Err("No readable text or JPEG page scans found in this PDF.".into());
     }
     Ok(ImportPreview {
         description: format!("PDF JPEG scan extraction · {} of {} pages", scans.len(), pages.len()),
-        cues, scans,
+        cues, scans, source_text: text.chars().take(250_000).collect(),
     })
 }
 

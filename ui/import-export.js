@@ -70,7 +70,14 @@
         const result = await native.invoke('import_document', { kind, bytes });
         parsed = result.cues;
         description = result.description;
-        if (result.scans?.length) {
+        if (result.source_text) {
+          const recognized = window.timeCubePhoto.recognizeCueLines(result.source_text);
+          if (recognized.cues.length > parsed.length) {
+            parsed = recognized.cues;
+            description = `PDF text · ${recognized.inferred} durations inferred from time ranges · ${recognized.skipped} lines skipped`;
+          }
+        }
+        if (!parsed.length && result.scans?.length) {
           if (request !== generation) return;
           status.textContent = 'Reading scanned PDF pages offline…';
           const photos = result.scans.map(bytes => new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }));
@@ -82,6 +89,9 @@
       } else {
         if (selected.size > 4 * 1024 * 1024) throw new Error('CSV exceeds the 4 MiB import limit');
         parsed = window.timeCubeCsv.parseRundown(await selected.text());
+      }
+      if (!parsed.length || parsed.length > 10000) {
+        throw new Error('No usable rundown found. Import up to 10,000 cues with durations or time ranges.');
       }
       if (request !== generation) return;
       candidate = parsed;

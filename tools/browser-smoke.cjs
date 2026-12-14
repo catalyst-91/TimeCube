@@ -29,12 +29,16 @@ async function verify() {
           headers: { 'Cache-Control': 'no-store' },
         });
       }
-      if (url.pathname === '/') {
-        const response = await route.fetch();
+      if (url.pathname === '/desktop-shell.js') {
         return route.fulfill({
-          response,
+          path: resolve(__dirname, '../dist/desktop-shell.js'), contentType: 'text/javascript',
+        });
+      }
+      if (url.pathname === '/') {
+        return route.fulfill({
+          path: resolve(__dirname, '../dist/index.html'),
+          contentType: 'text/html',
           headers: {
-            ...response.headers(),
             'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'",
           },
         });
@@ -49,6 +53,7 @@ async function verify() {
       operator.goto(`${root}/#operator=${key}`),
       viewer.goto(`${root}/display#audience=stage&layout=split`),
     ]);
+    await operator.locator('#desktop-shell > header').waitFor();
     await operator.getByText('Show library ready').waitFor();
     await operator.getByRole('button', { name: 'Add cue' }).click();
     await operator.getByRole('textbox', { name: 'Cue name' }).fill('Welcome');

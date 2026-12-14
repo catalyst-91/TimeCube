@@ -21,7 +21,9 @@ tracked separately in the [v1.0 roadmap](docs/ROADMAP.md).
 ## Desktop development build
 
 The Tauri shell embeds the operator interface and keeps its show library and
-draft in SQLite in the platform application-data directory. Run
+draft in SQLite in the platform application-data directory. The native operator uses a React and TypeScript shell with the shared cue
+transport and display modules. Run `npm --prefix desktop-ui install`,
+`npm --prefix desktop-ui run build`, and then
 `cargo build --release --manifest-path src-tauri/Cargo.toml` from the
 repository root with the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 installed. The desktop CI job builds executables on Windows and macOS.
@@ -165,3 +167,10 @@ before import.
 The desktop operator lists detected monitors and can open a fullscreen
 confidence window on the selected monitor without starting the LAN feed.
 The confidence window and LAN viewers use the same display layouts.
+
+PDF and photo previews can infer durations from a leading or trailing time
+range. Verify inferred durations before replacing the rundown.
+
+The Windows installer includes the offline WebView2 installer. The portable
+Windows executable uses the WebView2 runtime already installed on the host.
+The universal macOS build targets both Apple silicon and Intel.

@@ -5,7 +5,7 @@ until the acceptance checks in this document and the roadmap are satisfied.
 
 | Roadmap area | Implemented in the preview | Acceptance still open |
 | --- | --- | --- |
-| Desktop | Tauri shell, SQLite-backed show library, bundled operator UI, app branding | React/TypeScript migration, desktop install and launch smoke checks |
+| Desktop | Tauri with a React/TypeScript shell, SQLite-backed show library, bundled operator UI and app branding | Desktop install and launch smoke checks |
 | Rundowns | Named shows, templates, revisions, autosave, undo, portable JSON, fixed start projections, per-stage timing, independent timers | Operator acceptance on long production runs and removable-disk interruption testing |
 | Displays | Loopback or LAN confidence output, audience messages, digital/analog and split layouts, stale/reconnect state | Multi-device and fullscreen monitor-assignment verification on Windows and macOS |
 | Import | Offline CSV and XLSX, text PDF with explicit durations, JPEG-scan PDF fallback, photo OCR and editable review, media readiness flags | General-layout recognition and representative production-document OCR verification |

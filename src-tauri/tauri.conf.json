@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "identifier": "com.boothproductions.timecube",
   "build": {
-    "frontendDist": "../ui"
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm --prefix desktop-ui run build"
   },
   "app": {
     "withGlobalTauri": true,
@@ -23,6 +24,7 @@
   },
   "bundle": {
     "active": true,
+    "windows": { "webviewInstallMode": { "type": "offlineInstaller" } },
     "icon": [
       "icons/icon.png",
       "icons/icon.ico",

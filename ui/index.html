@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time Cube</title><link rel="stylesheet" href="style.css"></head>
+<body><header><strong>◈ TIME CUBE</strong><span>Operator workspace · Local prototype</span><button id="save">Export rundown</button><label class="button">Open rundown<input id="open" type="file" accept=".json" hidden></label></header>
+<main><section class="rundown"><div class="heading"><h2>Show rundown</h2><button id="add">+ Add cue</button></div><table><thead><tr><th>#</th><th>Cue / Presenter</th><th>Duration (min)</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
+<aside><section><small>LIVE COUNTDOWN</small><div id="clock" role="timer">00:00</div><h2 id="current">No cue selected</h2><div class="transport"><button id="start">Start / Resume</button><button id="hold">Hold</button><button id="next">Finish cue</button></div></section><section><small>UP NEXT</small><h2 id="upnext">—</h2></section><section><small>CONFIDENCE OUTPUT</small><button id="display">Open local display</button><p>Local browser preview only. LAN routing and native fullscreen assignment are not connected.</p></section></aside></main>
+<footer id="status" role="status">Ready · No external cues enabled</footer><script src="app.js"></script></body></html>
